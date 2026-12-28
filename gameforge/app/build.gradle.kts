@@ -8,11 +8,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.gameforge.mobile"
+        applicationId = "com.gameforge.studio"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
 
         // Chaquopy 17.2 + Python 3.12 supports 64-bit Android ABIs.
         // This build is optimized for modern ARM64 phones such as Moto G06.
