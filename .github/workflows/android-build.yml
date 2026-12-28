@@ -17,6 +17,7 @@ jobs:
     env:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       STARGATE_SAMPLE_PACK_COMMIT: dbfd6ec52d4ed53b60bdbea5fc6adf295127c027
+      VCSL_COMMIT: 7f9e4b50cf48d03092cbcb8091c77bc67cd81409
 
     steps:
       - name: Check out source
@@ -59,6 +60,24 @@ jobs:
           test "$WAV_COUNT" -ge 340
           du -sh app/src/main/assets/stargate
 
+      - name: Download pinned CC0 VCSL plucked-string collection
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output /tmp/vcsl.zip \
+            "https://github.com/sgossner/VCSL/archive/${VCSL_COMMIT}.zip"
+          mkdir -p /tmp/vcsl-source
+          unzip -q /tmp/vcsl.zip -d /tmp/vcsl-source
+          SOURCE_ROOT="$(find /tmp/vcsl-source -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          mkdir -p app/src/main/assets/vcsl
+          cp -a "$SOURCE_ROOT/Chordophones/Composite Chordophones" app/src/main/assets/vcsl/
+          cp "$SOURCE_ROOT/LICENSE" app/src/main/assets/vcsl/VCSL_CC0_LICENSE.txt
+          cp "$SOURCE_ROOT/README.md" app/src/main/assets/vcsl/VCSL_README.md
+          find app/src/main/assets/vcsl -type f ! -iname '*.wav' ! -iname '*.md' ! -iname '*.txt' -delete
+          WAV_COUNT="$(find app/src/main/assets/vcsl -type f -iname '*.wav' | wc -l)"
+          echo "Bundled VCSL WAV count: $WAV_COUNT"
+          test "$WAV_COUNT" -eq 160
+          du -sh app/src/main/assets/vcsl
+
       - name: Build review APK
         run: gradle --no-daemon :app:assembleRelease
 
@@ -70,6 +89,6 @@ jobs:
       - name: Upload review APK
         uses: actions/upload-artifact@v4
         with:
-          name: VN-Studio-0.3.1-review-APK
+          name: VN-Studio-0.4.0-review-APK
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
