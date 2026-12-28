@@ -504,15 +504,11 @@ class MainActivity : Activity() {
     private fun collectWavAssets(directory: String): List<String> {
         val children = assets.list(directory) ?: return emptyList()
         val result = mutableListOf<String>()
-
         for (name in children) {
             val childPath = "$directory/$name"
             val nested = assets.list(childPath)
-            if (!nested.isNullOrEmpty()) {
-                result.addAll(collectWavAssets(childPath))
-            } else if (childPath.endsWith(".wav", ignoreCase = true)) {
-                result.add(childPath)
-            }
+            if (!nested.isNullOrEmpty()) result.addAll(collectWavAssets(childPath))
+            else if (childPath.endsWith(".wav", ignoreCase = true)) result.add(childPath)
         }
         return result
     }
@@ -520,7 +516,7 @@ class MainActivity : Activity() {
     private fun soundCategory(assetPath: String): String {
         val path = assetPath.lowercase()
         if (path.startsWith("samples/")) return "OUR LOOPS"
-
+        if (path.startsWith("vcsl/")) return "PLUCKED STRINGS"
         return when {
             "/drums/" in path -> "DRUMS"
             "/loops/" in path -> "LOOPS"
@@ -536,85 +532,81 @@ class MainActivity : Activity() {
 
     private fun renderSounds(content: LinearLayout) {
         content.addView(sectionHeading(
-            "SOUND LIBRARY",
-            "416 WAV samples and loops  •  Browse, preview and create offline"
+            "BROWSER  /  SOUND LIBRARY",
+            "576 WAV samples  •  VN loops  •  Stargate  •  VCSL plucked strings"
         ))
 
-        val filters = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-        }
-        val filterRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-        }
+        val filters = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        val filterRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val categories = listOf(
-            "ALL", "OUR LOOPS", "DRUMS", "LOOPS", "BASS",
-            "GUITAR", "STRINGS", "KEYS", "SYNTH", "FX", "OTHER"
+            "ALL", "OUR LOOPS", "DRUMS", "LOOPS", "BASS", "GUITAR",
+            "STRINGS", "PLUCKED STRINGS", "KEYS", "SYNTH", "FX", "OTHER"
         )
         for (category in categories) {
-            val button = actionButton(
+            filterRow.addView(actionButton(
                 category,
                 if (sampleCategory == category) accentColor else panelColor,
                 if (sampleCategory == category) backgroundColor else mutedText
             ) {
                 sampleCategory = category
+                soundPage = 0
                 render()
-            }
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, dp(34)
-            )
-            params.setMargins(0, 0, dp(5), 0)
-            filterRow.addView(button, params)
+            }, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(29)
+            ).apply { setMargins(0, 0, dp(4), 0) })
         }
         filters.addView(filterRow)
-        content.addView(filters, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(42)
-        ))
+        content.addView(filters, LinearLayout.LayoutParams(-1, dp(35)))
 
         val allSamples = (
-            collectWavAssets("samples") + collectWavAssets("stargate")
+            collectWavAssets("samples") +
+            collectWavAssets("stargate") +
+            collectWavAssets("vcsl")
         ).distinct().sorted()
 
         val filtered = allSamples.filter { assetPath ->
             sampleCategory == "ALL" || soundCategory(assetPath) == sampleCategory
         }
+        val pageSize = 32
+        val pageCount = maxOf(1, (filtered.size + pageSize - 1) / pageSize)
+        soundPage = soundPage.coerceIn(0, pageCount - 1)
+        val visible = filtered.drop(soundPage * pageSize).take(pageSize)
 
         val previewName = previewingSample.substringAfterLast("/")
-            .removeSuffix(".wav")
-            .replace("_", " ")
+            .removeSuffix(".wav").replace("_", " ")
         val summary = label(
-            filtered.size.toString() + " samples available  •  " +
-                if (previewingSample.isEmpty()) "Tap PREVIEW to listen" else "Previewing: $previewName",
-            10f,
-            mutedText
+            "${filtered.size} SOUNDS  •  PAGE ${soundPage + 1}/$pageCount  •  " +
+                if (previewingSample.isEmpty()) "SELECT A SAMPLE TO PREVIEW" else "PLAYING: $previewName",
+            9f, mutedText, true
         )
-        summary.setPadding(dp(2), dp(8), dp(2), dp(8))
+        summary.setPadding(dp(3), dp(5), dp(3), dp(5))
         content.addView(summary)
 
-        for (assetPath in filtered) {
+        for (assetPath in visible) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), dp(4), dp(6), dp(4))
+                setPadding(dp(6), dp(2), dp(5), dp(2))
                 setBackgroundColor(panelColor)
             }
-
             val displayName = assetPath
                 .removePrefix("stargate/")
                 .removePrefix("samples/")
+                .removePrefix("vcsl/")
                 .removeSuffix(".wav")
                 .replace("/", "  /  ")
                 .replace("_", " ")
-            row.addView(label(displayName, 9f, primaryText, true),
-                LinearLayout.LayoutParams(0, dp(42), 1f))
+            row.addView(label(displayName, 8.5f, primaryText, true),
+                LinearLayout.LayoutParams(0, dp(32), 1f))
 
-            val currentlyPlaying = previewingSample == assetPath
-            val preview = actionButton(
-                if (currentlyPlaying) "STOP" else "PREVIEW",
-                if (currentlyPlaying) accentColor else cellColor,
-                if (currentlyPlaying) backgroundColor else primaryText
+            val current = previewingSample == assetPath
+            row.addView(actionButton(
+                if (current) "STOP" else "PREVIEW",
+                if (current) accentColor else cellColor,
+                if (current) backgroundColor else primaryText
             ) {
                 try {
-                    if (currentlyPlaying) {
+                    if (current) {
                         samplePlayer.stop()
                         previewingSample = ""
                     } else {
@@ -637,11 +629,9 @@ class MainActivity : Activity() {
                                 runOnUiThread {
                                     if (previewingSample == assetPath) {
                                         previewingSample = ""
-                                        Toast.makeText(
-                                            this@MainActivity,
+                                        Toast.makeText(this@MainActivity,
                                             "Sample preview failed: $message",
-                                            Toast.LENGTH_LONG
-                                        ).show()
+                                            Toast.LENGTH_LONG).show()
                                         render()
                                     }
                                 }
@@ -650,38 +640,37 @@ class MainActivity : Activity() {
                     }
                 } catch (error: Exception) {
                     previewingSample = ""
-                    Toast.makeText(
-                        this,
+                    Toast.makeText(this,
                         "Could not preview this sample: " + (error.message ?: "audio error"),
-                        Toast.LENGTH_LONG
-                    ).show()
+                        Toast.LENGTH_LONG).show()
                 }
                 render()
-            }
-            row.addView(preview, LinearLayout.LayoutParams(dp(86), dp(36)))
-
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(48)
-            )
-            params.bottomMargin = dp(4)
-            content.addView(row, params)
+            }, LinearLayout.LayoutParams(dp(74), dp(29)))
+            content.addView(row, LinearLayout.LayoutParams(-1, dp(36)).apply {
+                bottomMargin = dp(2)
+            })
         }
 
-        if (filtered.isEmpty()) {
-            content.addView(label(
-                "No WAV samples found in this category.",
-                11f,
-                mutedText
-            ))
+        val paging = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(7), 0, dp(4))
         }
+        paging.addView(actionButton("◀ PREVIOUS", cellColor, primaryText) {
+            soundPage = (soundPage - 1).coerceAtLeast(0)
+            render()
+        }, LinearLayout.LayoutParams(dp(112), dp(30)))
+        paging.addView(label("  ${soundPage + 1} / $pageCount  ", 9f, mutedText, true))
+        paging.addView(actionButton("NEXT ▶", cellColor, primaryText) {
+            soundPage = (soundPage + 1).coerceAtMost(pageCount - 1)
+            render()
+        }, LinearLayout.LayoutParams(dp(90), dp(30)))
+        content.addView(paging)
 
-        val note = label(
-            "Includes 70 original VN Studio loops and the CC0 Stargate sample library. Samples are bundled offline; the app does not download audio in the background.",
-            10f,
-            mutedText
-        )
-        note.setPadding(dp(3), dp(10), dp(3), dp(6))
-        content.addView(note)
+        content.addView(label(
+            "OFFLINE LIBRARY  •  VN STUDIO + STARGATE CC0 + VCSL CC0",
+            8f, mutedText, true
+        ).apply { setPadding(dp(3), dp(5), dp(3), dp(3)) })
     }
 
     private fun stepsToJson(pattern: Array<BooleanArray>): JSONArray {
