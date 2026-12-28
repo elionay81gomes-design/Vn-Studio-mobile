@@ -496,10 +496,43 @@ class MainActivity : Activity() {
     }
 
 
+    private fun collectWavAssets(directory: String): List<String> {
+        val children = assets.list(directory) ?: return emptyList()
+        val result = mutableListOf<String>()
+
+        for (name in children) {
+            val childPath = "$directory/$name"
+            val nested = assets.list(childPath)
+            if (!nested.isNullOrEmpty()) {
+                result.addAll(collectWavAssets(childPath))
+            } else if (childPath.endsWith(".wav", ignoreCase = true)) {
+                result.add(childPath)
+            }
+        }
+        return result
+    }
+
+    private fun soundCategory(assetPath: String): String {
+        val path = assetPath.lowercase()
+        if (path.startsWith("samples/")) return "OUR LOOPS"
+
+        return when {
+            "/drums/" in path -> "DRUMS"
+            "/loops/" in path -> "LOOPS"
+            "bass" in path -> "BASS"
+            "guitar" in path -> "GUITAR"
+            listOf("violin", "cello", "viola", "strings", "string-").any { it in path } -> "STRINGS"
+            "piano" in path || "keys" in path || "keyboard" in path -> "KEYS"
+            "synth" in path -> "SYNTH"
+            "found-sounds" in path || "/fx/" in path || "effect" in path -> "FX"
+            else -> "OTHER"
+        }
+    }
+
     private fun renderSounds(content: LinearLayout) {
         content.addView(sectionHeading(
             "SOUND LIBRARY",
-            "70 original stereo loops  •  120 BPM  •  Preview directly from the APK"
+            "416 WAV samples and loops  •  Browse, preview and create offline"
         ))
 
         val filters = HorizontalScrollView(this).apply {
@@ -508,7 +541,10 @@ class MainActivity : Activity() {
         val filterRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
-        val categories = listOf("ALL", "PHONK", "TRAP", "HOUSE", "LOFI", "AMBIENT", "TECHNO", "BREAKBEAT")
+        val categories = listOf(
+            "ALL", "OUR LOOPS", "DRUMS", "LOOPS", "BASS",
+            "GUITAR", "STRINGS", "KEYS", "SYNTH", "FX", "OTHER"
+        )
         for (category in categories) {
             val button = actionButton(
                 category,
@@ -529,52 +565,51 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.MATCH_PARENT, dp(42)
         ))
 
-        val allSamples = assets.list("samples")
-            ?.filter { it.endsWith(".wav", ignoreCase = true) }
-            ?.sorted()
-            ?: emptyList()
+        val allSamples = (
+            collectWavAssets("samples") + collectWavAssets("stargate")
+        ).distinct().sorted()
 
-        val filtered = allSamples.filter { filename ->
-            when (sampleCategory) {
-                "PHONK" -> filename.startsWith("MemphisPhonk")
-                "TRAP" -> filename.startsWith("Trap")
-                "HOUSE" -> filename.startsWith("House")
-                "LOFI" -> filename.startsWith("LoFi")
-                "AMBIENT" -> filename.startsWith("Ambient")
-                "TECHNO" -> filename.startsWith("Techno")
-                "BREAKBEAT" -> filename.startsWith("Breakbeat")
-                else -> true
-            }
+        val filtered = allSamples.filter { assetPath ->
+            sampleCategory == "ALL" || soundCategory(assetPath) == sampleCategory
         }
 
+        val previewName = previewingSample.substringAfterLast("/")
+            .removeSuffix(".wav")
+            .replace("_", " ")
         val summary = label(
-            filtered.size.toString() + " loops available  •  " +
-                if (previewingSample.isEmpty()) "Tap PREVIEW to listen" else "Previewing: " + previewingSample.removeSuffix(".wav"),
+            filtered.size.toString() + " samples available  •  " +
+                if (previewingSample.isEmpty()) "Tap PREVIEW to listen" else "Previewing: $previewName",
             10f,
             mutedText
         )
         summary.setPadding(dp(2), dp(8), dp(2), dp(8))
         content.addView(summary)
 
-        for (filename in filtered) {
+        for (assetPath in filtered) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(8), dp(4), dp(6), dp(4))
                 setBackgroundColor(panelColor)
             }
-            val displayName = filename.removeSuffix(".wav")
+
+            val displayName = assetPath
+                .removePrefix("stargate/")
+                .removePrefix("samples/")
+                .removeSuffix(".wav")
+                .replace("/", "  /  ")
                 .replace("_", " ")
-            row.addView(label(displayName, 10f, primaryText, true),
+            row.addView(label(displayName, 9f, primaryText, true),
                 LinearLayout.LayoutParams(0, dp(42), 1f))
-            val currentlyPlaying = previewingSample == filename
+
+            val currentlyPlaying = previewingSample == assetPath
             val preview = actionButton(
                 if (currentlyPlaying) "STOP" else "PREVIEW",
                 if (currentlyPlaying) accentColor else cellColor,
                 if (currentlyPlaying) backgroundColor else primaryText
             ) {
                 try {
-                    if (previewingSample == filename) {
+                    if (currentlyPlaying) {
                         samplePlayer.stop()
                         previewingSample = ""
                     } else {
@@ -582,8 +617,31 @@ class MainActivity : Activity() {
                             engine.stop()
                             isPlaying = false
                         }
-                        samplePlayer.play(filename)
-                        previewingSample = filename
+                        previewingSample = assetPath
+                        samplePlayer.play(
+                            assetPath,
+                            onCompletion = {
+                                runOnUiThread {
+                                    if (previewingSample == assetPath) {
+                                        previewingSample = ""
+                                        render()
+                                    }
+                                }
+                            },
+                            onError = { message ->
+                                runOnUiThread {
+                                    if (previewingSample == assetPath) {
+                                        previewingSample = ""
+                                        Toast.makeText(
+                                            this@MainActivity,
+                                            "Sample preview failed: $message",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                        render()
+                                    }
+                                }
+                            }
+                        )
                     }
                 } catch (error: Exception) {
                     previewingSample = ""
@@ -596,6 +654,7 @@ class MainActivity : Activity() {
                 render()
             }
             row.addView(preview, LinearLayout.LayoutParams(dp(86), dp(36)))
+
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(48)
             )
@@ -605,14 +664,14 @@ class MainActivity : Activity() {
 
         if (filtered.isEmpty()) {
             content.addView(label(
-                "No sample assets found. Rebuild the APK with the sample-pack step enabled.",
+                "No WAV samples found in this category.",
                 11f,
                 mutedText
             ))
         }
 
         val note = label(
-            "Original demo loops are generated locally for this project. They are included in the APK and work offline.",
+            "Includes 70 original VN Studio loops and the CC0 Stargate sample library. Samples are bundled offline; the app does not download audio in the background.",
             10f,
             mutedText
         )
