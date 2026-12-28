@@ -216,7 +216,7 @@ class MainActivity : Activity() {
                 render()
             }, LinearLayout.LayoutParams(-1, dp(42)).apply { bottomMargin = dp(4) })
         }
-        workspace.addView(nav, LinearLayout.LayoutParams(dp(64), 0, 1f))
+        workspace.addView(nav, LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.MATCH_PARENT))
 
         val scroll = ScrollView(this).apply {
             isFillViewport = true
@@ -234,7 +234,7 @@ class MainActivity : Activity() {
             "SOUNDS" -> renderSounds(body)
         }
         scroll.addView(body)
-        workspace.addView(scroll, LinearLayout.LayoutParams(0, 0, 1f))
+        workspace.addView(scroll, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         root.addView(workspace, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(3) })
 
         val status = LinearLayout(this).apply {
