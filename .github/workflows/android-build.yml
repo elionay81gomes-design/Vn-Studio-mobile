@@ -53,7 +53,7 @@ jobs:
           cp -a "$SOURCE_ROOT/stargate-sample-pack/." app/src/main/assets/stargate/
           cp "$SOURCE_ROOT/LICENSE" app/src/main/assets/stargate/STARGATE_CC0_LICENSE.txt
           cp "$SOURCE_ROOT/README.md" app/src/main/assets/stargate/STARGATE_README.md
-          find app/src/main/assets/stargate -type f ! -iname '*.wav' ! -iname '*.md' -delete
+          find app/src/main/assets/stargate -type f ! -iname '*.wav' ! -iname '*.md' ! -iname '*.txt' -delete
           WAV_COUNT="$(find app/src/main/assets/stargate -type f -iname '*.wav' | wc -l)"
           echo "Bundled WAV sample count: $WAV_COUNT"
           test "$WAV_COUNT" -ge 340
