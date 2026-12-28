@@ -2,112 +2,94 @@ package com.vnstudio.mobile
 
 import android.content.Context
 import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
-import java.io.InputStream
-import java.util.concurrent.atomic.AtomicBoolean
+import android.media.MediaPlayer
 
-/** Streams a bundled stereo PCM WAV loop from assets without loading the whole file into RAM. */
+/**
+ * Streams a bundled WAV asset using Android's decoder.
+ *
+ * MediaPlayer handles mono/stereo WAV files with different sample rates and
+ * supported PCM formats, unlike the first prototype's fixed 44.1 kHz reader.
+ */
 class SamplePreviewPlayer(private val context: Context) {
-    private val active = AtomicBoolean(false)
-    @Volatile private var track: AudioTrack? = null
-    @Volatile private var worker: Thread? = null
+    private var player: MediaPlayer? = null
 
     @Synchronized
-    fun play(fileName: String) {
+    fun play(
+        assetPath: String,
+        onCompletion: () -> Unit,
+        onError: (String) -> Unit
+    ) {
         stop()
 
-        val stream = context.assets.open("samples/$fileName")
-        val header = ByteArray(44)
-        var headerRead = 0
-        while (headerRead < header.size) {
-            val count = stream.read(header, headerRead, header.size - headerRead)
-            if (count < 0) break
-            headerRead += count
-        }
-        if (headerRead < header.size) {
-            stream.close()
-            throw IllegalArgumentException("Invalid WAV sample: $fileName")
-        }
+        val descriptor = context.assets.openFd(assetPath)
+        val mediaPlayer = MediaPlayer()
 
-        val minBuffer = AudioTrack.getMinBufferSize(
-            44100,
-            AudioFormat.CHANNEL_OUT_STEREO,
-            AudioFormat.ENCODING_PCM_16BIT
-        )
-        val output = AudioTrack.Builder()
-            .setAudioAttributes(
+        try {
+            mediaPlayer.setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build()
             )
-            .setAudioFormat(
-                AudioFormat.Builder()
-                    .setSampleRate(44100)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
-                    .build()
+            mediaPlayer.setDataSource(
+                descriptor.fileDescriptor,
+                descriptor.startOffset,
+                descriptor.length
             )
-            .setBufferSizeInBytes(maxOf(minBuffer, 16384))
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
-
-        if (output.state != AudioTrack.STATE_INITIALIZED) {
-            stream.close()
-            output.release()
-            throw IllegalStateException("Android could not initialize sample preview.")
+        } catch (error: Exception) {
+            try { descriptor.close() } catch (_: Exception) {}
+            try { mediaPlayer.release() } catch (_: Exception) {}
+            throw error
         }
 
-        track = output
-        active.set(true)
-        output.play()
+        try {
+            descriptor.close()
+        } catch (_: Exception) {
+            // The file descriptor is no longer needed after setDataSource.
+        }
 
-        worker = Thread({
-            val buffer = ByteArray(16384)
-            try {
-                while (active.get()) {
-                    val count = stream.read(buffer)
-                    if (count <= 0) break
-                    var offset = 0
-                    while (active.get() && offset < count) {
-                        val written = output.write(
-                            buffer, offset, count - offset, AudioTrack.WRITE_BLOCKING
-                        )
-                        if (written < 0) break
-                        offset += written
-                    }
-                }
-            } catch (_: Exception) {
-                // Preview can be stopped while the stream is being read.
-            } finally {
-                try { stream.close() } catch (_: Exception) {}
-                active.set(false)
+        player = mediaPlayer
+
+        mediaPlayer.setOnCompletionListener { finished ->
+            synchronized(this) {
+                if (player === finished) player = null
             }
-        }, "VN-Sample-Preview").apply {
-            isDaemon = true
-            start()
+            try { finished.release() } catch (_: Exception) {}
+            onCompletion()
+        }
+
+        mediaPlayer.setOnErrorListener { failed, what, extra ->
+            synchronized(this) {
+                if (player === failed) player = null
+            }
+            try { failed.release() } catch (_: Exception) {}
+            onError("MediaPlayer error $what/$extra")
+            true
+        }
+
+        try {
+            mediaPlayer.prepare()
+            mediaPlayer.start()
+        } catch (error: Exception) {
+            synchronized(this) {
+                if (player === mediaPlayer) player = null
+            }
+            try { mediaPlayer.release() } catch (_: Exception) {}
+            throw error
         }
     }
 
     @Synchronized
     fun stop() {
-        active.set(false)
-        val oldWorker = worker
-        worker = null
-        oldWorker?.interrupt()
-        try { oldWorker?.join(250) } catch (_: InterruptedException) {
-            Thread.currentThread().interrupt()
-        }
-
-        val oldTrack = track
-        track = null
-        if (oldTrack != null) {
+        val oldPlayer = player
+        player = null
+        if (oldPlayer != null) {
             try {
-                if (oldTrack.playState == AudioTrack.PLAYSTATE_PLAYING) oldTrack.pause()
-                oldTrack.flush()
-            } catch (_: Exception) {}
-            try { oldTrack.release() } catch (_: Exception) {}
+                if (oldPlayer.isPlaying) oldPlayer.stop()
+            } catch (_: Exception) {
+                // It may have completed or failed already.
+            }
+            try { oldPlayer.release() } catch (_: Exception) {}
         }
     }
 }
