@@ -37,6 +37,9 @@ jobs:
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
+      - name: Generate original sample library
+        run: python3 tools/generate_sample_pack.py
+
       - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
 
