@@ -90,7 +90,12 @@ public class MainActivity extends Activity {
         try (InputStream input = getContentResolver().openInputStream(uri)) {
             if (input == null) throw new IllegalStateException("Não foi possível abrir o arquivo.");
             byte[] bytes = readLimited(input, MAX_PROJECT_BYTES);
-            String json = new String(bytes, StandardCharsets.UTF_8);
+            String json;
+            if (bytes.length >= 2 && bytes[0] == 'P' && bytes[1] == 'K') {
+                json = extractProjectJson(bytes);
+            } else {
+                json = new String(bytes, StandardCharsets.UTF_8);
+            }
             // JSONObject.quote prevents imported text from becoming executable JavaScript.
             String quoted = JSONObject.quote(json);
             webView.evaluateJavascript("window.importProjectJson && window.importProjectJson(" + quoted + ");", null);
@@ -98,6 +103,20 @@ public class MainActivity extends Activity {
         } catch (Exception error) {
             Toast.makeText(this, "Falha ao importar: " + error.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    private static String extractProjectJson(byte[] archive) throws Exception {
+        try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(
+                new java.io.ByteArrayInputStream(archive))) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                if ("gameforge-project.json".equals(entry.getName())) {
+                    byte[] json = readLimited(zip, MAX_PROJECT_BYTES);
+                    return new String(json, StandardCharsets.UTF_8);
+                }
+            }
+        }
+        throw new IllegalArgumentException("O ZIP não contém gameforge-project.json.");
     }
 
     private static byte[] readLimited(InputStream input, int limit) throws Exception {
@@ -284,7 +303,7 @@ public class MainActivity extends Activity {
             activity.runOnUiThread(() -> {
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("application/json");
+                intent.setType("*/*");
                 activity.startActivityForResult(intent, REQUEST_IMPORT_PROJECT);
             });
         }
