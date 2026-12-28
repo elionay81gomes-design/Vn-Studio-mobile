@@ -1,13 +1,17 @@
-# GameForge Mobile
+# GameForge Studio
 
 IDE Android experimental para editar código em 25 linguagens e criar projetos de jogos diretamente no celular.
 
-## Versão 0.1.0
+## Versão 0.2.1
 
 - Editor de código com fonte monoespaçada.
 - 25 linguagens e formatos: Python, JavaScript, TypeScript, HTML, CSS, Java, Kotlin, C, C++, C#, Lua, PHP, Ruby, Go, Rust, Dart, Swift, SQL, JSON, XML, YAML, Bash, R, Perl e Assembly.
 - Novo arquivo, salvar e abrir projetos localmente.
-- Modelo inicial de jogo 2D em HTML Canvas.
+- Modelos de projeto Python, Web e jogo 2D em HTML Canvas.
+- Runtime Python 3.12 embutido (ARM64), com NumPy 1.26.2 e Pillow 10.1.0.
+- CodeMirror offline com realce de sintaxe e ferramentas de edição.
+- Armazenamento nativo privado, importação de backups JSON/ZIP e exportação ZIP.
+- Terminal integrado para a execução Python e visualização de prévias Web.
 - Prévia local para HTML, CSS e JavaScript.
 - Interface escura em português, feita para telas móveis.
 
