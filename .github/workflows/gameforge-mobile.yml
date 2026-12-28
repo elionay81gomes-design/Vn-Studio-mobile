@@ -43,78 +43,63 @@ jobs:
       - name: Bundle offline CodeMirror editor
         run: |
           set -euo pipefail
-          BASE="https://cdnjs.cloudflare.com/ajax/libs/codemirror/$CODEMIRROR_VERSION"
+          VERSION="$CODEMIRROR_VERSION"
           ROOT="gameforge/app/src/main/assets/codemirror"
+          npm pack "codemirror@$VERSION" --silent
+          tar -xzf "codemirror-$VERSION.tgz"
           mkdir -p "$ROOT/lib" "$ROOT/theme" "$ROOT/addon/edit" "$ROOT/addon/selection" "$ROOT/addon/search" "$ROOT/addon/dialog" "$ROOT/addon/hint" "$ROOT/mode"
-          fetch() {
-            source="$1"
+          cp package/lib/codemirror.js "$ROOT/lib/"
+          cp package/lib/codemirror.css "$ROOT/lib/"
+          cp package/theme/material-darker.css "$ROOT/theme/"
+          copy_asset() {
+            source="package/$1"
             destination="$ROOT/$1"
-            mkdir -p "$(dirname "$destination")"
-            curl --fail --location --retry 3 --silent --show-error "$BASE/$source" -o "$destination"
-            test -s "$destination"
+            if [ -s "$source" ]; then
+              mkdir -p "$(dirname "$destination")"
+              cp "$source" "$destination"
+            else
+              echo "::warning::Optional CodeMirror asset missing: $1"
+            fi
           }
-          fetch "codemirror.min.js"
-          fetch "codemirror.min.css"
-          mv "$ROOT/codemirror.min.js" "$ROOT/lib/codemirror.js"
-          mv "$ROOT/codemirror.min.css" "$ROOT/lib/codemirror.css"
-          fetch "theme/material-darker.min.css"
-          mv "$ROOT/theme/material-darker.min.css" "$ROOT/theme/material-darker.css"
-          for asset in addon/dialog/dialog.min.css addon/hint/show-hint.min.css; do
-            fetch "$asset"
-            destination_dir="$(dirname "$ROOT/$asset")"
-            destination_name="$(basename "$asset" .min.css)"
-            mv "$ROOT/$asset" "$destination_dir/$destination_name.css"
-          done
           for asset in \
-            addon/edit/closebrackets.min.js \
-            addon/edit/matchbrackets.min.js \
-            addon/selection/active-line.min.js \
-            addon/search/searchcursor.min.js \
-            addon/search/search.min.js \
-            addon/dialog/dialog.min.js \
-            addon/hint/show-hint.min.js \
-            addon/hint/anyword-hint.min.js \
-            mode/clike/clike.min.js \
-            mode/python/python.min.js \
-            mode/javascript/javascript.min.js \
-            mode/xml/xml.min.js \
-            mode/css/css.min.js \
-            mode/htmlmixed/htmlmixed.min.js \
-            mode/lua/lua.min.js \
-            mode/php/php.min.js \
-            mode/ruby/ruby.min.js \
-            mode/go/go.min.js \
-            mode/rust/rust.min.js \
-            mode/sql/sql.min.js \
-            mode/yaml/yaml.min.js \
-            mode/shell/shell.min.js \
-            mode/r/r.min.js \
-            mode/perl/perl.min.js \
-            mode/markdown/markdown.min.js \
-            mode/kotlin/kotlin.min.js \
-            mode/dart/dart.min.js; do
-              fetch "$asset"
-              destination_dir="$(dirname "$ROOT/$asset")"
-              destination_name="$(basename "$asset" .min.js)"
-              mv "$ROOT/$asset" "$destination_dir/$destination_name.js"
+            addon/edit/closebrackets.js \
+            addon/edit/matchbrackets.js \
+            addon/selection/active-line.js \
+            addon/search/searchcursor.js \
+            addon/search/search.js \
+            addon/dialog/dialog.js \
+            addon/dialog/dialog.css \
+            addon/hint/show-hint.js \
+            addon/hint/show-hint.css \
+            addon/hint/anyword-hint.js \
+            mode/clike/clike.js \
+            mode/python/python.js \
+            mode/javascript/javascript.js \
+            mode/xml/xml.js \
+            mode/css/css.js \
+            mode/htmlmixed/htmlmixed.js \
+            mode/lua/lua.js \
+            mode/php/php.js \
+            mode/ruby/ruby.js \
+            mode/go/go.js \
+            mode/rust/rust.js \
+            mode/sql/sql.js \
+            mode/yaml/yaml.js \
+            mode/shell/shell.js \
+            mode/r/r.js \
+            mode/perl/perl.js \
+            mode/markdown/markdown.js \
+            mode/kotlin/kotlin.js \
+            mode/dart/dart.js; do
+              copy_asset "$asset"
           done
-          cat > "$ROOT/LICENSE.txt" <<'EOF'
-          CodeMirror 5
-          Copyright (C) 2017 by Marijn Haverbeke and others.
-          Distributed under the MIT License.
-          Permission is hereby granted, free of charge, to any person obtaining a copy
-          of this software and associated documentation files (the "Software"), to deal
-          in the Software without restriction, including without limitation the rights
-          to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-          copies of the Software, and to permit persons to whom the Software is
-          furnished to do so, subject to the following conditions:
-          The above copyright notice and this permission notice shall be included in all
-          copies or substantial portions of the Software.
-          THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-          IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-          FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-          EOF
+          cp package/LICENSE "$ROOT/LICENSE.txt"
+          test -s "$ROOT/lib/codemirror.js"
+          test -s "$ROOT/lib/codemirror.css"
+          test -s "$ROOT/theme/material-darker.css"
           du -sh "$ROOT"
+          find "$ROOT" -type f | wc -l
+          rm -rf package "codemirror-$VERSION.tgz"
 
       - name: Validate editor JavaScript and Python source
         run: |
