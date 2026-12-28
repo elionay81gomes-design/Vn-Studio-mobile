@@ -2,9 +2,9 @@
 
 An independent Android music workstation prototype with an original desktop-style DAW workspace inspired by common FL Studio workflows. It is not an official FL Studio port and contains no Image-Line code, logos, or proprietary artwork.
 
-## VN Studio 0.4.0 review build
+## VN Studio 0.4.1 review build
 
-- Dark desktop-style workspace with menu bar, transport, BPM and tool strip
+- Dark desktop-style workspace with menu bar, transport, BPM and tool strip, with Playlist, Channel Rack, Piano Roll and Mixer editors filling the available workspace
 - Dedicated Playlist, Channel Rack, Piano Roll, Mixer and Browser panels
 - 16-step drum pattern sequencer
 - 12-note by 16-step Piano Roll
@@ -51,7 +51,7 @@ The review APK is generated at `app/build/outputs/apk/release/app-release.apk`.
 
 ## Signing and installation note
 
-The CI review APK is signed using Android's debug/test signing key. It is not a production release or a verified Play Store application and may still trigger Play Protect's unknown-developer warning. Version 0.4.0 uses a new package ID (`com.vnstudio.mobile.daw`) so it can be installed separately from earlier prototypes. Because CI signing keys can change, do not assume later builds will update this package without uninstalling it; back up projects before replacing the application.
+The CI review APK is signed using Android's debug/test signing key. It is not a production release or a verified Play Store application and may still trigger Play Protect's unknown-developer warning. Version 0.4.1 uses a new package ID (`com.vnstudio.mobile.daw`) so it can be installed separately from earlier prototypes. Because CI signing keys can change, do not assume later builds will update this package without uninstalling it; back up projects before replacing the application.
 
 ## Current limitations
 
