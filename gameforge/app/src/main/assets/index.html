@@ -149,6 +149,8 @@ Editor iniciado. Execute Python ou abra a prévia web.</div>
 <script src="codemirror/mode/r/r.js"></script>
 <script src="codemirror/mode/perl/perl.js"></script>
 <script src="codemirror/mode/markdown/markdown.js"></script>
+<script src="codemirror/mode/kotlin/kotlin.js"></script>
+<script src="codemirror/mode/dart/dart.js"></script>
 <script>
 (function(){
 "use strict";
@@ -157,7 +159,7 @@ const extensions={py:"Python",js:"JavaScript",mjs:"JavaScript",ts:"TypeScript",h
 const langModes={Python:"python",JavaScript:"javascript",TypeScript:"text/typescript",HTML:"htmlmixed",CSS:"css",Java:"text/x-java",Kotlin:"text/x-kotlin",C:"text/x-csrc","C++":"text/x-c++src","C#":"text/x-csharp",Lua:"lua",PHP:"php",Ruby:"ruby",Go:"go",Rust:"rust",Dart:"dart",Swift:"text/x-swift",SQL:"sql",JSON:{name:"javascript",json:true},XML:"xml",YAML:"yaml",Bash:"shell",R:"r",Perl:"perl",Markdown:"markdown"};
 const codeSamples={
 "main.py":"# Bem-vindo ao GameForge Studio 0.2.0\nimport numpy as np\nfrom PIL import Image\n\nvalores = np.array([10, 20, 30, 40])\nprint('Olá, GameForge!')\nprint('Média:', valores.mean())\nprint('Python com NumPy e Pillow está pronto.')\n",
-"index.html":"<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Meu jogo</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <main><h1>Meu primeiro jogo</h1><p>Edite HTML, CSS e JavaScript no GameForge.</p><button id=\"play\">Começar</button></main>\n  <script src=\"script.js\"><\\/script>\n</body>\n</html>\n",
+"index.html":"<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Meu jogo</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <main><h1>Meu primeiro jogo</h1><p>Edite HTML, CSS e JavaScript no GameForge.</p><button id=\"play\">Começar</button></main>\n  <script src=\"script.js\">" + "<" + "/script>\n</body>\n</html>\n",
 "style.css":"* { box-sizing: border-box; }\nbody { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #111c2c; color: #e9f1ff; font-family: system-ui; }\nmain { text-align: center; padding: 28px; }\nbutton { padding: 12px 20px; border: 0; border-radius: 10px; background: #448dff; color: white; font-weight: 800; }\n",
 "script.js":"const button = document.querySelector('#play');\nbutton.addEventListener('click', () => {\n  button.textContent = 'Funcionou!';\n  console.log('Jogo iniciado.');\n});\n"
 };
@@ -302,22 +304,77 @@ function createTemplate(type){
  else project={projectName:"Projeto vazio",files:[{name:"main.py",language:"Python",code:"# Seu projeto começa aqui\\n"}],activeFile:"main.py"};
  loadActiveIntoEditor();markDirty();saveProject();toast("Modelo criado");
 }
-function gameHtml(){return '<!doctype html>\\n<html lang="pt-BR">\\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meu Jogo 2D</title><link rel="stylesheet" href="style.css"></head>\\n<body><h2>Meu primeiro jogo</h2><p>Use A/D ou as setas para mover. Pegue as estrelas!</p><canvas id="game" width="360" height="480"></canvas><p id="score">Pontos: 0</p><script src="game.js"><\\\\/script></body>\\n</html>\\n'}
-function gameCss(){return 'body{margin:0;min-height:100vh;background:#0c1523;color:#edf4ff;font-family:system-ui;text-align:center;padding:18px;box-sizing:border-box}canvas{width:min(100%,360px);height:auto;background:linear-gradient(#182e4b,#101722);border:2px solid #68d4e6;border-radius:14px;touch-action:none}p{color:#aabed8}\\n'}
-function gameJs(){return 'const canvas=document.querySelector("#game");\\nconst ctx=canvas.getContext("2d");\\nconst player={x:160,y:410,w:34,h:34,speed:4};\\nconst star={x:70,y:80,r:11};\\nconst keys={};let score=0;\\naddEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);\\naddEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);\\ncanvas.addEventListener("touchmove",e=>{const r=canvas.getBoundingClientRect();player.x=(e.touches[0].clientX-r.left)*canvas.width/r.width-player.w/2;e.preventDefault()},{passive:false});\\nfunction loop(){if(keys.arrowleft||keys.a)player.x-=player.speed;if(keys.arrowright||keys.d)player.x+=player.speed;player.x=Math.max(0,Math.min(canvas.width-player.w,player.x));\\nif(Math.hypot(player.x+player.w/2-star.x,player.y+player.h/2-star.y)<26){score++;star.x=20+Math.random()*(canvas.width-40);star.y=40+Math.random()*260;document.querySelector("#score").textContent="Pontos: "+score}\\nctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#ffd76b";ctx.beginPath();ctx.arc(star.x,star.y,star.r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#62dce8";ctx.fillRect(player.x,player.y,player.w,player.h);requestAnimationFrame(loop)}loop();\\n'}
+function gameHtml(){return [
+"<!doctype html>",
+"<html lang=\"pt-BR\">",
+"<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Meu Jogo 2D</title><link rel=\"stylesheet\" href=\"style.css\"></head>",
+"<body><h2>Meu primeiro jogo</h2><p>Use A/D, setas ou toque para mover. Pegue as estrelas!</p>",
+"<canvas id=\"game\" width=\"360\" height=\"480\"></canvas><p id=\"score\">Pontos: 0</p>",
+"<script src=\"game.js\">" + "<" + "/script></body>",
+"</html>"
+].join("\n")}
+function gameCss(){return [
+"body{margin:0;min-height:100vh;background:#0c1523;color:#edf4ff;font-family:system-ui;text-align:center;padding:18px;box-sizing:border-box}",
+"canvas{width:min(100%,360px);height:auto;background:linear-gradient(#182e4b,#101722);border:2px solid #68d4e6;border-radius:14px;touch-action:none}",
+"p{color:#aabed8}"
+].join("\n")}
+function gameJs(){return [
+"const canvas=document.querySelector('#game');",
+"const ctx=canvas.getContext('2d');",
+"const player={x:160,y:410,w:34,h:34,speed:4};",
+"const star={x:70,y:80,r:11};",
+"const keys={}; let score=0;",
+"addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);",
+"addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);",
+"canvas.addEventListener('touchmove',e=>{const r=canvas.getBoundingClientRect();player.x=(e.touches[0].clientX-r.left)*canvas.width/r.width-player.w/2;e.preventDefault()},{passive:false});",
+"function loop(){",
+"  if(keys.arrowleft||keys.a)player.x-=player.speed;",
+"  if(keys.arrowright||keys.d)player.x+=player.speed;",
+"  player.x=Math.max(0,Math.min(canvas.width-player.w,player.x));",
+"  if(Math.hypot(player.x+player.w/2-star.x,player.y+player.h/2-star.y)<26){score++;star.x=20+Math.random()*(canvas.width-40);star.y=40+Math.random()*260;document.querySelector('#score').textContent='Pontos: '+score}",
+"  ctx.clearRect(0,0,canvas.width,canvas.height);",
+"  ctx.fillStyle='#ffd76b';ctx.beginPath();ctx.arc(star.x,star.y,star.r,0,Math.PI*2);ctx.fill();",
+"  ctx.fillStyle='#62dce8';ctx.fillRect(player.x,player.y,player.w,player.h);",
+"  requestAnimationFrame(loop);",
+"}",
+"loop();"
+].join("\n")}
+function buildWebPreview(html){
+ let output=String(html||"");
+ project.files.filter(f=>f.name.toLowerCase().endsWith(".css")).forEach(file=>{
+  const escaped=file.name.replace(/[.]/g,"\\.");
+  const pattern=new RegExp("<link[^>]*href=[\"']"+escaped+"[\"'][^>]*>","gi");
+  output=output.replace(pattern,"<style>\n"+file.code+"\n</style>");
+ });
+ const closeTag="<"+"/script>";
+ project.files.filter(f=>f.name.toLowerCase().endsWith(".js")).forEach(file=>{
+  const escaped=file.name.replace(/[.]/g,"\\.");
+  const pattern=new RegExp("<script([^>]*?)src=[\"']"+escaped+"[\"']([^>]*)>[\\s\\S]*?"+closeTag,"gi");
+  const safeCode=file.code.split(closeTag).join("<\\/"+ "script");
+  output=output.replace(pattern,function(match,before,after){return "<script"+before+after+">"+safeCode+closeTag});
+ });
+ return output;
+}
 function runCurrent(){
- const file=activeFile();if(!file)return;file.code=editor.getValue();const language=file.language;
+ const file=activeFile();if(!file)return;
+ file.code=editor.getValue();
+ const language=file.language;
  showPage("editor");toggleTerminal(true);clearTerminal();
  if(language==="Python"){
   terminalWrite("Executando Python 3.12 no dispositivo…",false);
   if(!nativeAvailable()){terminalWrite("Runtime Python não disponível.",true);return}
   try{const output=GameForgeNative.runPython(file.code);terminalWrite(output||"Sem saída.",String(output).startsWith("ERRO"));$('terminalState').textContent="EXECUTADO"}catch(error){terminalWrite(String(error),true)}
- }else if(language==="HTML"){openPreview(file.code);$('terminalState').textContent="PRÉVIA"}
- else if(language==="CSS"){openPreview('<!doctype html><meta charset="utf-8"><style>'+file.code+'</style><main><h2>Prévia CSS</h2><p>Edite o estilo e execute novamente.</p><button>Botão de teste</button></main>');$('terminalState').textContent="PRÉVIA"}
- else if(language==="JavaScript"){const encoded=btoa(unescape(encodeURIComponent(file.code)));const html='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#0d1726;color:#e9f1ff;font:13px monospace;padding:18px}pre{white-space:pre-wrap;color:#a8d7ff}</style><h3>Saída JavaScript</h3><pre id="out"></pre><script>const out=document.getElementById("out");console.log=(...a)=>out.textContent+=a.join(" ")+"\\\\n";window.onerror=m=>out.textContent+="ERRO: "+m;try{(new Function(decodeURIComponent(escape(atob("'+encoded+'")))))()}catch(e){out.textContent+="ERRO: "+e}<\\\\/script>';
+ }else if(language==="HTML"){
+  openPreview(buildWebPreview(file.code));$('terminalState').textContent="PRÉVIA";
+ }else if(language==="CSS"){
+  openPreview('<!doctype html><meta charset="utf-8"><style>'+file.code+'</style><main><h2>Prévia CSS</h2><p>Edite o estilo e execute novamente.</p><button>Botão de teste</button></main>');$('terminalState').textContent="PRÉVIA";
+ }else if(language==="JavaScript"){
+  const encoded=btoa(unescape(encodeURIComponent(file.code)));
+  const closeTag="<"+"/script>";
+  const html='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#0d1726;color:#e9f1ff;font:13px monospace;padding:18px}pre{white-space:pre-wrap;color:#a8d7ff}</style><h3>Saída JavaScript</h3><pre id="out"></pre><script>const out=document.getElementById("out");console.log=(...a)=>out.textContent+=a.join(" ")+String.fromCharCode(10);window.onerror=m=>out.textContent+="ERRO: "+m;try{(new Function(decodeURIComponent(escape(atob("'+encoded+'")))))()}catch(e){out.textContent+="ERRO: "+e}'+closeTag;
   openPreview(html);$('terminalState').textContent="PRÉVIA";
  }else{
-  terminalWrite("Este arquivo está em "+language+". O editor oferece realce de sintaxe, mas o compilador dessa linguagem ainda não está instalado. Python e Web (HTML/CSS/JS) são os runtimes disponíveis nesta versão.",true);
+  terminalWrite("Este arquivo está em "+language+". O editor oferece realce de sintaxe, mas o compilador dessa linguagem ainda não está instalado. Python e Web (HTML/CSS/JavaScript) são os runtimes disponíveis nesta versão.",true);
   $('terminalState').textContent="SEM COMPILADOR";
  }
 }
