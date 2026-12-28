@@ -3,7 +3,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="VN Studio"
+        android:label="VN Studio 0.3.1"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
