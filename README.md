@@ -16,7 +16,7 @@ An original Android music workstation prototype, built from scratch for phones.
 
 ## Build
 
-The project uses Android Gradle Plugin 9.5.3, Kotlin 2.4.21, Gradle 9.6.0, and JDK 17.
+The project uses Android Gradle Plugin 9.5.3 with its built-in Kotlin support, Gradle 9.6.0, and JDK 17.
 
 Run:
 
