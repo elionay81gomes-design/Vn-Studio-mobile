@@ -263,167 +263,204 @@ class MainActivity : Activity() {
 
     private fun renderChannelRack(content: LinearLayout) {
         content.addView(sectionHeading(
-            "CHANNEL RACK",
-            "16-step pattern sequencer  •  Tap a cell to switch it on or off"
+            "CHANNEL RACK  /  PATTERN 1",
+            "16-step sequencer  •  Click the step cells to program drums and bass"
         ))
+
+        val ruler = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(5), dp(3), dp(5), dp(3))
+            setBackgroundColor(Color.rgb(29, 31, 35))
+        }
+        ruler.addView(label("CHANNEL", 8f, mutedText, true),
+            LinearLayout.LayoutParams(dp(66), dp(24)))
+        for (step in 1..16) {
+            val n = label(step.toString(), 8f, if (step % 4 == 1) accentColor else mutedText, true)
+            n.gravity = Gravity.CENTER
+            ruler.addView(n, LinearLayout.LayoutParams(dp(31), dp(24)))
+        }
+        ruler.addView(label("VOL", 8f, mutedText, true),
+            LinearLayout.LayoutParams(dp(58), dp(24)))
+        content.addView(ruler)
 
         for (channel in channelNames.indices) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(5), dp(5), dp(5), dp(5))
-                setBackgroundColor(panelColor)
+                setPadding(dp(5), dp(4), dp(5), dp(4))
+                setBackgroundColor(if (channel % 2 == 0) panelColor else Color.rgb(32, 34, 38))
             }
-            val channelLabel = label(channelNames[channel], 10f, primaryText, true)
-            row.addView(channelLabel, LinearLayout.LayoutParams(dp(66), dp(42)))
+            row.addView(label(channelNames[channel], 9f, primaryText, true),
+                LinearLayout.LayoutParams(dp(66), dp(38)))
 
-            val horizontal = HorizontalScrollView(this).apply {
-                isHorizontalScrollBarEnabled = false
-            }
-            val cells = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-            }
             for (step in 0 until 16) {
                 val enabled = channelSteps[channel][step]
+                val inactive = if ((step / 4) % 2 == 0) cellColor else Color.rgb(41, 44, 49)
                 val cell = actionButton(
-                    if (enabled) "●" else "·",
-                    if (enabled) accentColor else cellColor,
+                    if (enabled) "●" else "",
+                    if (enabled) accentColor else inactive,
                     if (enabled) backgroundColor else mutedText
                 ) {
                     channelSteps[channel][step] = !channelSteps[channel][step]
                     render()
                 }
-                cell.textSize = 17f
-                val cellParams = LinearLayout.LayoutParams(dp(31), dp(36))
-                cellParams.setMargins(dp(2), 0, dp(2), 0)
-                cells.addView(cell, cellParams)
+                cell.textSize = 12f
+                row.addView(cell, LinearLayout.LayoutParams(dp(29), dp(33)).apply {
+                    setMargins(dp(1), 0, dp(1), 0)
+                })
             }
-            horizontal.addView(cells)
-            row.addView(horizontal, LinearLayout.LayoutParams(0, dp(42), 1f))
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(52)
-            )
-            params.bottomMargin = dp(5)
-            content.addView(row, params)
+
+            val volume = SeekBar(this).apply {
+                max = 100
+                progress = (channelVolumes[channel] * 100).toInt()
+                progressTintList = ColorStateList.valueOf(accentColor)
+                thumbTintList = ColorStateList.valueOf(accentColor)
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                        channelVolumes[channel] = progress / 100f
+                    }
+                    override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+                    override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+                })
+            }
+            row.addView(volume, LinearLayout.LayoutParams(0, dp(34), 1f))
+            content.addView(row, LinearLayout.LayoutParams(-1, dp(47)).apply {
+                bottomMargin = dp(3)
+            })
         }
 
-        val help = label(
-            "Tip: press PLAY to hear the built-in synth pattern. Change the tempo above.",
-            10f,
-            mutedText
-        )
-        help.setPadding(dp(3), dp(10), dp(3), dp(4))
-        content.addView(help)
+        content.addView(label(
+            "PATTERN 1  •  4 channels loaded  •  Use PLAY in the transport to audition the built-in synth pattern.",
+            8.5f, mutedText
+        ).apply { setPadding(dp(4), dp(8), dp(4), dp(3)) })
     }
 
     private fun renderPianoRoll(content: LinearLayout) {
         content.addView(sectionHeading(
-            "PIANO ROLL",
-            "12 notes  •  16 steps  •  Tap cells to create or remove notes"
+            "PIANO ROLL  /  PATTERN 1",
+            "Touch the grid to add or remove notes  •  12 pitches across one octave"
         ))
 
         val noteNames = listOf(
             "C4", "C#4", "D4", "D#4", "E4", "F4",
             "F#4", "G4", "G#4", "A4", "A#4", "B4"
         )
+
+        val ruler = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(3), dp(4), dp(3))
+            setBackgroundColor(Color.rgb(29, 31, 35))
+        }
+        ruler.addView(label("KEY", 8f, mutedText, true), LinearLayout.LayoutParams(dp(42), dp(23)))
+        for (step in 1..16) {
+            val number = label(step.toString(), 8f, if (step % 4 == 1) accentColor else mutedText, true)
+            number.gravity = Gravity.CENTER
+            ruler.addView(number, LinearLayout.LayoutParams(dp(31), dp(23)))
+        }
+        content.addView(ruler)
+
         for (note in 11 downTo 0) {
+            val blackKey = noteNames[note].contains("#")
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(4), dp(2), dp(4), dp(2))
-                setBackgroundColor(if (note % 2 == 0) panelColor else backgroundColor)
+                setBackgroundColor(if (blackKey) Color.rgb(28, 30, 34) else panelColor)
             }
-            row.addView(label(noteNames[note], 9f, primaryText, true),
-                LinearLayout.LayoutParams(dp(42), dp(31)))
+            val keyColor = if (blackKey) Color.rgb(181, 185, 191) else primaryText
+            val key = label(noteNames[note], 8.5f, if (blackKey) primaryText else keyColor, true).apply {
+                gravity = Gravity.CENTER
+                setBackgroundColor(if (blackKey) Color.rgb(55, 58, 64) else Color.rgb(218, 220, 223))
+                setTextColor(if (blackKey) primaryText else Color.rgb(26, 28, 31))
+            }
+            row.addView(key, LinearLayout.LayoutParams(dp(42), dp(29)))
 
-            val horizontal = HorizontalScrollView(this).apply {
-                isHorizontalScrollBarEnabled = false
-            }
-            val cells = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             for (step in 0 until 16) {
                 val enabled = pianoSteps[note][step]
+                val inactive = if ((step / 4) % 2 == 0) cellColor else Color.rgb(41, 44, 49)
                 val cell = actionButton(
                     if (enabled) "■" else "",
-                    if (enabled) accentColor else cellColor,
-                    backgroundColor
+                    if (enabled) accentColor else inactive,
+                    if (enabled) backgroundColor else mutedText
                 ) {
                     pianoSteps[note][step] = !pianoSteps[note][step]
                     render()
                 }
-                val params = LinearLayout.LayoutParams(dp(31), dp(27))
-                params.setMargins(dp(2), 0, dp(2), 0)
-                cells.addView(cell, params)
+                row.addView(cell, LinearLayout.LayoutParams(dp(29), dp(26)).apply {
+                    setMargins(dp(1), 0, dp(1), 0)
+                })
             }
-            horizontal.addView(cells)
-            row.addView(horizontal, LinearLayout.LayoutParams(0, dp(31), 1f))
             content.addView(row)
         }
 
-        val help = label(
-            "Notes created here are played by the basic synth when the transport runs.",
-            10f,
-            mutedText
-        )
-        help.setPadding(dp(3), dp(12), dp(3), dp(5))
-        content.addView(help)
+        content.addView(label(
+            "SNAP 1/4  •  Notes are auditioned by the built-in preview synthesizer when playback runs.",
+            8.5f, mutedText
+        ).apply { setPadding(dp(4), dp(8), dp(4), dp(3)) })
     }
 
     private fun renderPlaylist(content: LinearLayout) {
         content.addView(sectionHeading(
-            "PLAYLIST",
-            "Arrangement overview  •  Tap a block to activate or deactivate it"
+            "PLAYLIST  /  SONG ARRANGEMENT",
+            "8-bar arrangement grid  •  Tap an empty block to place or remove a pattern clip"
         ))
 
-        val barHeader = LinearLayout(this).apply {
+        val trackNames = listOf("DRUMS", "BASS", "LEAD", "FX")
+        val clipColors = listOf(
+            accentColor,
+            Color.rgb(70, 153, 211),
+            Color.rgb(150, 117, 206),
+            Color.rgb(93, 163, 123)
+        )
+
+        val ruler = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(4), dp(3), dp(4), dp(6))
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(3), dp(4), dp(3))
+            setBackgroundColor(Color.rgb(29, 31, 35))
         }
-        barHeader.addView(View(this), LinearLayout.LayoutParams(dp(70), dp(20)))
+        ruler.addView(label("TRACK", 8f, mutedText, true), LinearLayout.LayoutParams(dp(70), dp(22)))
         for (bar in 1..8) {
-            val number = label(bar.toString(), 9f, mutedText, true)
+            val number = label(bar.toString(), 8f, if (bar % 4 == 1) accentColor else mutedText, true)
             number.gravity = Gravity.CENTER
-            barHeader.addView(number, LinearLayout.LayoutParams(dp(43), dp(20)))
+            ruler.addView(number, LinearLayout.LayoutParams(dp(43), dp(22)))
         }
-        content.addView(barHeader)
+        content.addView(ruler)
 
         for (track in 0 until 4) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(4), dp(4), dp(4), dp(4))
-                setBackgroundColor(panelColor)
+                setBackgroundColor(if (track % 2 == 0) panelColor else Color.rgb(32, 34, 38))
             }
-            row.addView(label("TRACK " + (track + 1), 9f, primaryText, true),
-                LinearLayout.LayoutParams(dp(70), dp(40)))
+            row.addView(label(trackNames[track], 8.5f, primaryText, true),
+                LinearLayout.LayoutParams(dp(70), dp(42)))
             for (bar in 0 until 8) {
                 val enabled = playlistClips[track][bar]
                 val clip = actionButton(
-                    if (enabled) "■" else "+",
-                    if (enabled) accentColor else cellColor,
+                    if (enabled) "PAT" else "+",
+                    if (enabled) clipColors[track] else cellColor,
                     if (enabled) backgroundColor else mutedText
                 ) {
                     playlistClips[track][bar] = !playlistClips[track][bar]
                     render()
                 }
-                val params = LinearLayout.LayoutParams(dp(39), dp(35))
-                params.setMargins(dp(2), 0, dp(2), 0)
-                row.addView(clip, params)
+                row.addView(clip, LinearLayout.LayoutParams(dp(39), dp(36)).apply {
+                    setMargins(dp(2), 0, dp(2), 0)
+                })
             }
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(48)
-            )
-            params.bottomMargin = dp(5)
-            content.addView(row, params)
+            content.addView(row, LinearLayout.LayoutParams(-1, dp(50)).apply {
+                bottomMargin = dp(3)
+            })
         }
 
-        val note = label(
-            "The Playlist is a visual arrangement prototype. Clip playback and saving are planned next.",
-            10f,
-            mutedText
-        )
-        note.setPadding(dp(3), dp(10), dp(3), dp(4))
-        content.addView(note)
+        content.addView(label(
+            "ARRANGEMENT  •  Pattern blocks are visual placeholders; clip playback and audio export are still in development.",
+            8.5f, mutedText
+        ).apply { setPadding(dp(4), dp(8), dp(4), dp(3)) })
     }
 
     private fun renderMixer(content: LinearLayout) {
