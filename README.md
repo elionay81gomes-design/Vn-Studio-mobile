@@ -4,7 +4,7 @@ An original Android music workstation prototype, built from scratch for phones.
 
 > This is an independent DAW project. It is not an official FL Studio port and does not contain Image-Line code or assets.
 
-## VN Studio 0.3.0 review build
+## VN Studio 0.3.1 review build
 
 - Channel Rack with a 16-step pattern sequencer
 - Piano Roll with a 12-note by 16-step grid
@@ -62,7 +62,7 @@ GitHub Actions builds and uploads the review APK when changes are pushed to `mai
 
 ## Signing warning
 
-The CI review APK is signed with Android's debug/test signing key so that it can be installed for review. It is not signed with a privately managed developer release key, is not a verified Play Store release, and may still trigger Google Play Protect's unknown-developer warning. Do not treat this artifact as a production release.
+The CI review APK is signed with Android's debug/test signing key so that it can be installed for review. This version uses a distinct Android application ID (`com.vnstudio.mobile.samples`) to allow it to be installed alongside the earlier prototype without uninstalling it or deleting that app's saved projects. It is not signed with a privately managed developer release key, is not a verified Play Store release, and may still trigger Google Play Protect's unknown-developer warning. Do not treat this artifact as a production release.
 
 ## Current limitations
 
