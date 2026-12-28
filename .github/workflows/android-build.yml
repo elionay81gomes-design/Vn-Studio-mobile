@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -94,3 +94,23 @@ jobs:
           name: VN-Studio-0.4.1-review-APK
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v0.4.1"
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" \
+              --title "VN Studio Mobile 0.4.1" \
+              --notes "VN Studio Mobile 0.4.1 Android review APK.
+
+          Includes 576 bundled WAV samples (70 original VN Studio loops, 346 Stargate CC0 samples, and 160 VCSL CC0 plucked-string samples).
+
+          This is a review build signed with the Android debug/test key. It is not a Play Store-verified release."
+          fi
