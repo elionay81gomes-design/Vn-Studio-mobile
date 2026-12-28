@@ -10,8 +10,8 @@ android {
         applicationId = "com.vnstudio.mobile"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
     }
 
     androidResources {
@@ -25,8 +25,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            isDebuggable = true
+        }
         release {
             isMinifyEnabled = false
+            isDebuggable = false
+            // Temporary CI signing for sideload review only.
+            // Replace with a privately managed release key before public distribution.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }
