@@ -35,3 +35,18 @@
 - The upstream README currently marks Android support as unfinished. Its source code is not copied into VN Studio.
 
 These notices describe the source projects reviewed and the content actually bundled. They are not legal advice.
+
+
+## VCSL plucked-string collection
+
+- Project: https://github.com/sgossner/VCSL
+- Pinned source commit: `7f9e4b50cf48d03092cbcb8091c77bc67cd81409`
+- License: Creative Commons Zero 1.0 Universal (CC0 1.0)
+- Included content: the `Chordophones/Composite Chordophones` folder only (160 WAV files, approximately 237.9 MiB). It contains Concert Harp, Folk Harp and Strumstick samples.
+- The upstream `LICENSE` and `README.md` are retained in app assets.
+
+## MWEngine (researched, not yet bundled)
+
+- Project: https://github.com/igorski/MWEngine
+- License: MIT
+- The upstream project documents Android support, C++/JNI bindings, sequencing, synthesis, effects, sample playback, live input processing and WAV rendering. Its source and binaries are not included or linked in VN Studio 0.4.0; it is an integration candidate for a later audio-engine milestone.
