@@ -116,6 +116,18 @@ jobs:
           EOF
           du -sh "$ROOT"
 
+      - name: Validate editor JavaScript and Python source
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('gameforge/app/src/main/assets/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+          if (scripts.length !== 1) throw new Error('Expected one inline editor script, found ' + scripts.length);
+          new Function(scripts[0][1]);
+          console.log('Editor JavaScript syntax: OK');
+          NODE
+          python -m py_compile gameforge/app/src/main/python/gameforge_runner.py
+
       - name: Build GameForge APK
         run: gradle --no-daemon -p gameforge assembleDebug
 
