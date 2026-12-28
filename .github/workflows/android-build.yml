@@ -63,15 +63,17 @@ jobs:
       - name: Download pinned CC0 VCSL plucked-string collection
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --output /tmp/vcsl.zip \
-            "https://github.com/sgossner/VCSL/archive/${VCSL_COMMIT}.zip"
-          mkdir -p /tmp/vcsl-source
-          unzip -q /tmp/vcsl.zip -d /tmp/vcsl-source
-          SOURCE_ROOT="$(find /tmp/vcsl-source -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          # Partial clone: fetch metadata first, then only the chosen VCSL folder and root notices.
+          git clone --filter=blob:none --depth=1 --no-checkout \
+            https://github.com/sgossner/VCSL.git /tmp/vcsl-source
+          git -C /tmp/vcsl-source fetch --depth=1 origin "$VCSL_COMMIT"
+          git -C /tmp/vcsl-source sparse-checkout init --cone
+          git -C /tmp/vcsl-source sparse-checkout set "Chordophones/Composite Chordophones"
+          git -C /tmp/vcsl-source checkout --detach "$VCSL_COMMIT"
           mkdir -p app/src/main/assets/vcsl
-          cp -a "$SOURCE_ROOT/Chordophones/Composite Chordophones" app/src/main/assets/vcsl/
-          cp "$SOURCE_ROOT/LICENSE" app/src/main/assets/vcsl/VCSL_CC0_LICENSE.txt
-          cp "$SOURCE_ROOT/README.md" app/src/main/assets/vcsl/VCSL_README.md
+          cp -a "/tmp/vcsl-source/Chordophones/Composite Chordophones" app/src/main/assets/vcsl/
+          cp /tmp/vcsl-source/LICENSE app/src/main/assets/vcsl/VCSL_CC0_LICENSE.txt
+          cp /tmp/vcsl-source/README.md app/src/main/assets/vcsl/VCSL_README.md
           find app/src/main/assets/vcsl -type f ! -iname '*.wav' ! -iname '*.md' ! -iname '*.txt' -delete
           WAV_COUNT="$(find app/src/main/assets/vcsl -type f -iname '*.wav' | wc -l)"
           echo "Bundled VCSL WAV count: $WAV_COUNT"
