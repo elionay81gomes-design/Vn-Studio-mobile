@@ -11,6 +11,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.Toast
+import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : Activity() {
 
@@ -25,6 +28,8 @@ class MainActivity : Activity() {
     private var masterVolume = 0.80f
     private var isPlaying = false
     private var activeTab = "CHANNEL RACK"
+    private var sampleCategory = "ALL"
+    private var previewingSample = ""
 
     private val channelNames = listOf("KICK", "SNARE", "HI-HAT", "BASS")
     private val channelSteps = Array(4) { BooleanArray(16) }
@@ -33,6 +38,7 @@ class MainActivity : Activity() {
     private val channelVolumes = FloatArray(4) { 0.78f }
 
     private lateinit var engine: MiniAudioEngine
+    private lateinit var samplePlayer: SamplePreviewPlayer
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,6 +59,7 @@ class MainActivity : Activity() {
         playlistClips[0][0] = true
         playlistClips[1][2] = true
 
+        samplePlayer = SamplePreviewPlayer(this)
         engine = MiniAudioEngine(
             bpmProvider = { bpm },
             channelPatternProvider = { channelSteps },
@@ -118,6 +125,8 @@ class MainActivity : Activity() {
         brandBlock.addView(label("MOBILE WORKSTATION  •  EARLY BUILD", 9f, mutedText))
         header.addView(brandBlock, LinearLayout.LayoutParams(0, dp(48), 1f))
         header.addView(label("PROJECT 01", 10f, mutedText, true))
+        header.addView(actionButton("SAVE", panelColor, accentColor) { saveProject() })
+        header.addView(actionButton("LOAD", panelColor, primaryText) { loadProject() })
         page.addView(header)
 
         val transport = LinearLayout(this).apply {
@@ -181,7 +190,7 @@ class MainActivity : Activity() {
         val tabs = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
-        val tabNames = listOf("CHANNEL RACK", "PIANO ROLL", "PLAYLIST", "MIXER")
+        val tabNames = listOf("CHANNEL RACK", "PIANO ROLL", "PLAYLIST", "MIXER", "SOUNDS")
         for (tab in tabNames) {
             val selected = activeTab == tab
             val tabButton = actionButton(
@@ -215,6 +224,7 @@ class MainActivity : Activity() {
             "PIANO ROLL" -> renderPianoRoll(content)
             "PLAYLIST" -> renderPlaylist(content)
             "MIXER" -> renderMixer(content)
+            "SOUNDS" -> renderSounds(content)
         }
 
         scroll.addView(content)
@@ -485,7 +495,222 @@ class MainActivity : Activity() {
         content.addView(masterRow, masterParams)
     }
 
+
+    private fun renderSounds(content: LinearLayout) {
+        content.addView(sectionHeading(
+            "SOUND LIBRARY",
+            "70 original stereo loops  •  120 BPM  •  Preview directly from the APK"
+        ))
+
+        val filters = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+        }
+        val filterRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        val categories = listOf("ALL", "PHONK", "TRAP", "HOUSE", "LOFI", "AMBIENT", "TECHNO", "BREAKBEAT")
+        for (category in categories) {
+            val button = actionButton(
+                category,
+                if (sampleCategory == category) accentColor else panelColor,
+                if (sampleCategory == category) backgroundColor else mutedText
+            ) {
+                sampleCategory = category
+                render()
+            }
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(34)
+            )
+            params.setMargins(0, 0, dp(5), 0)
+            filterRow.addView(button, params)
+        }
+        filters.addView(filterRow)
+        content.addView(filters, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(42)
+        ))
+
+        val allSamples = assets.list("samples")
+            ?.filter { it.endsWith(".wav", ignoreCase = true) }
+            ?.sorted()
+            ?: emptyList()
+
+        val filtered = allSamples.filter { filename ->
+            when (sampleCategory) {
+                "PHONK" -> filename.startsWith("MemphisPhonk")
+                "TRAP" -> filename.startsWith("Trap")
+                "HOUSE" -> filename.startsWith("House")
+                "LOFI" -> filename.startsWith("LoFi")
+                "AMBIENT" -> filename.startsWith("Ambient")
+                "TECHNO" -> filename.startsWith("Techno")
+                "BREAKBEAT" -> filename.startsWith("Breakbeat")
+                else -> true
+            }
+        }
+
+        val summary = label(
+            filtered.size.toString() + " loops available  •  " +
+                if (previewingSample.isEmpty()) "Tap PREVIEW to listen" else "Previewing: " + previewingSample.removeSuffix(".wav"),
+            10f,
+            mutedText
+        )
+        summary.setPadding(dp(2), dp(8), dp(2), dp(8))
+        content.addView(summary)
+
+        for (filename in filtered) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(4), dp(6), dp(4))
+                setBackgroundColor(panelColor)
+            }
+            val displayName = filename.removeSuffix(".wav")
+                .replace("_", " ")
+            row.addView(label(displayName, 10f, primaryText, true),
+                LinearLayout.LayoutParams(0, dp(42), 1f))
+            val currentlyPlaying = previewingSample == filename
+            val preview = actionButton(
+                if (currentlyPlaying) "STOP" else "PREVIEW",
+                if (currentlyPlaying) accentColor else cellColor,
+                if (currentlyPlaying) backgroundColor else primaryText
+            ) {
+                try {
+                    if (previewingSample == filename) {
+                        samplePlayer.stop()
+                        previewingSample = ""
+                    } else {
+                        if (isPlaying) {
+                            engine.stop()
+                            isPlaying = false
+                        }
+                        samplePlayer.play(filename)
+                        previewingSample = filename
+                    }
+                } catch (error: Exception) {
+                    previewingSample = ""
+                    Toast.makeText(
+                        this,
+                        "Could not preview this sample: " + (error.message ?: "audio error"),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                render()
+            }
+            row.addView(preview, LinearLayout.LayoutParams(dp(86), dp(36)))
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(48)
+            )
+            params.bottomMargin = dp(4)
+            content.addView(row, params)
+        }
+
+        if (filtered.isEmpty()) {
+            content.addView(label(
+                "No sample assets found. Rebuild the APK with the sample-pack step enabled.",
+                11f,
+                mutedText
+            ))
+        }
+
+        val note = label(
+            "Original demo loops are generated locally for this project. They are included in the APK and work offline.",
+            10f,
+            mutedText
+        )
+        note.setPadding(dp(3), dp(10), dp(3), dp(6))
+        content.addView(note)
+    }
+
+    private fun stepsToJson(pattern: Array<BooleanArray>): JSONArray {
+        val rows = JSONArray()
+        for (line in pattern) {
+            val row = JSONArray()
+            for (enabled in line) row.put(enabled)
+            rows.put(row)
+        }
+        return rows
+    }
+
+    private fun floatArrayToJson(values: FloatArray): JSONArray {
+        val result = JSONArray()
+        for (value in values) result.put(value.toDouble())
+        return result
+    }
+
+    private fun restoreSteps(target: Array<BooleanArray>, source: JSONArray?) {
+        if (source == null) return
+        for (rowIndex in target.indices) {
+            val savedRow = source.optJSONArray(rowIndex) ?: continue
+            for (column in target[rowIndex].indices) {
+                target[rowIndex][column] = savedRow.optBoolean(
+                    column, target[rowIndex][column]
+                )
+            }
+        }
+    }
+
+    private fun restoreFloatArray(target: FloatArray, source: JSONArray?) {
+        if (source == null) return
+        for (index in target.indices) {
+            target[index] = source.optDouble(
+                index, target[index].toDouble()
+            ).toFloat().coerceIn(0f, 1f)
+        }
+    }
+
+    private fun saveProject() {
+        try {
+            val project = JSONObject()
+                .put("format", "VN_STUDIO_PROJECT")
+                .put("version", 1)
+                .put("bpm", bpm)
+                .put("masterVolume", masterVolume.toDouble())
+                .put("channelSteps", stepsToJson(channelSteps))
+                .put("pianoSteps", stepsToJson(pianoSteps))
+                .put("playlistClips", stepsToJson(playlistClips))
+                .put("channelVolumes", floatArrayToJson(channelVolumes))
+
+            getSharedPreferences("vn_studio_projects", MODE_PRIVATE)
+                .edit()
+                .putString("current_project", project.toString())
+                .apply()
+
+            Toast.makeText(this, "Project saved on this device", Toast.LENGTH_SHORT).show()
+        } catch (error: Exception) {
+            Toast.makeText(this, "Could not save project", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun loadProject() {
+        val saved = getSharedPreferences("vn_studio_projects", MODE_PRIVATE)
+            .getString("current_project", null)
+        if (saved.isNullOrBlank()) {
+            Toast.makeText(this, "No saved project found yet", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        try {
+            val project = JSONObject(saved)
+            bpm = project.optInt("bpm", bpm).coerceIn(40, 240)
+            masterVolume = project.optDouble(
+                "masterVolume", masterVolume.toDouble()
+            ).toFloat().coerceIn(0f, 1f)
+            restoreSteps(channelSteps, project.optJSONArray("channelSteps"))
+            restoreSteps(pianoSteps, project.optJSONArray("pianoSteps"))
+            restoreSteps(playlistClips, project.optJSONArray("playlistClips"))
+            restoreFloatArray(channelVolumes, project.optJSONArray("channelVolumes"))
+
+            Toast.makeText(this, "Project loaded", Toast.LENGTH_SHORT).show()
+            render()
+        } catch (error: Exception) {
+            Toast.makeText(this, "Saved project could not be read", Toast.LENGTH_LONG).show()
+        }
+    }
+
     override fun onPause() {
+        if (::samplePlayer.isInitialized) {
+            samplePlayer.stop()
+            previewingSample = ""
+        }
         if (::engine.isInitialized && isPlaying) {
             engine.stop()
             isPlaying = false
@@ -494,6 +719,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (::samplePlayer.isInitialized) samplePlayer.stop()
         if (::engine.isInitialized) engine.stop()
         super.onDestroy()
     }
