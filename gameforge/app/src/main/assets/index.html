@@ -3,44 +3,351 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0c1018">
-<title>GameForge Mobile</title>
+<meta name="theme-color" content="#090e17">
+<title>GameForge Studio</title>
+<link rel="stylesheet" href="codemirror/lib/codemirror.css">
+<link rel="stylesheet" href="codemirror/theme/material-darker.css">
+<link rel="stylesheet" href="codemirror/addon/hint/show-hint.css">
+<link rel="stylesheet" href="codemirror/addon/dialog/dialog.css">
 <style>
-:root{color-scheme:dark;--bg:#0c1018;--panel:#151d2a;--panel2:#1c293a;--line:#28374d;--text:#edf4ff;--muted:#98a9c0;--blue:#438fff;--cyan:#67d9e9}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Roboto,Arial,sans-serif}body{display:flex;flex-direction:column;min-height:100dvh;padding:13px;gap:10px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-size:19px;font-weight:850;letter-spacing:.8px}.brand span{color:var(--cyan)}.version{font-size:9px;color:var(--muted);border:1px solid var(--line);padding:5px 7px;border-radius:20px}.sub{font-size:10px;color:var(--muted);letter-spacing:1.3px;margin-top:-7px}.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--text);font:13px system-ui;outline:none;width:100%}.field:focus,textarea:focus{border-color:var(--blue)}.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.btn{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:11px 5px;font-weight:750;font-size:11px;letter-spacing:.25px}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn:active{transform:scale(.98);filter:brightness(1.15)}.editorhead{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.eyebrow{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.2px}.langtag{font-size:10px;color:var(--cyan)}#code{flex:1;min-height:210px;width:100%;resize:none;background:#101722;border:1px solid var(--line);border-radius:12px;color:#dceaff;padding:13px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;outline:none;white-space:pre;overflow:auto;caret-color:var(--cyan)}.bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}.dot{color:#65e3ad}.hint{line-height:1.4}.overlay{display:none;position:fixed;inset:0;z-index:5;background:#05080dcc;padding:12px}.overlay.open{display:flex;flex-direction:column}.modalhead{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 12px;font-weight:800}.modalhead button{background:var(--panel2);border:1px solid var(--line);color:white;border-radius:8px;padding:8px 12px}.frame{border:1px solid var(--line);border-radius:12px;background:white;flex:1;width:100%;min-height:0}.projectlist{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}.project{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid var(--line);gap:8px}.project:last-child{border:0}.project button{background:var(--blue);border:0;color:#fff;border-radius:7px;padding:7px 10px;font-weight:700}.empty{padding:20px;color:var(--muted);text-align:center;font-size:13px}
+:root{color-scheme:dark;--bg:#090e17;--surface:#101826;--surface2:#152235;--surface3:#1b2a40;--line:#263851;--text:#e9f1ff;--muted:#8da1bd;--cyan:#63d8e8;--blue:#448dff;--green:#57d9a2;--orange:#ffbd69;--red:#ff7387;--side:214px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}#app{height:100dvh;display:flex;flex-direction:column;min-height:0;background:radial-gradient(ellipse at 30% -15%,#1b3658 0,transparent 42%),var(--bg)}
+.topbar{height:58px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);background:#0c1420f2}.logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;letter-spacing:1.1px;white-space:nowrap}.logo-mark{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;color:#07111d;background:linear-gradient(135deg,#6fe4ed,#458dff);font-weight:1000;font-size:16px;box-shadow:0 0 18px #3d91eb55}.logo em{font-style:normal;color:var(--cyan)}.top-spacer{flex:1}.pill{border:1px solid #2a405b;background:#112038;border-radius:30px;padding:5px 9px;color:#9ec8f9;font-size:9px;font-weight:850;letter-spacing:1px}.iconbtn{border:1px solid var(--line);background:#142136;color:#d7e7ff;border-radius:9px;width:36px;height:34px;display:grid;place-items:center;font-size:15px}.iconbtn:active,.action:active,.navbtn:active{transform:scale(.96)}
+.projectbar{min-height:48px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:7px 13px;border-bottom:1px solid #1d2d42;background:#0d1623}.project-name{font-size:13px;font-weight:800;max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.project-meta{font-size:9px;color:var(--muted);margin-top:2px}.saved{display:flex;align-items:center;gap:5px;color:var(--green);font-size:9px;font-weight:750}.saved:before{content:"";width:6px;height:6px;background:var(--green);border-radius:50%}.saved.dirty{color:var(--orange)}.saved.dirty:before{background:var(--orange)}
+.main{display:flex;flex:1;min-height:0;position:relative}.sidebar{width:var(--side);flex-shrink:0;background:#0d1623;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.sidehead{padding:13px 12px 8px;display:flex;justify-content:space-between;align-items:center}.section-label{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#829ab8}.side-tools{display:flex;gap:5px}.mini{border:1px solid var(--line);background:var(--surface2);color:#cfe1fb;border-radius:6px;width:25px;height:24px;font-size:13px}.project-tree{overflow:auto;flex:1;padding:3px 7px 15px}.folder-title{padding:7px 6px;color:#9fb2cc;font-size:10px;font-weight:850;letter-spacing:.7px;display:flex;gap:7px;align-items:center}.file-item{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid transparent;background:transparent;color:#b5c5dc;padding:8px 8px;border-radius:7px;font-size:11px}.file-item.active{background:#1a2a41;border-color:#2c4564;color:#f4f8ff}.file-icon{width:17px;text-align:center;color:var(--cyan);font-size:10px;font-weight:900}.file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.file-del{opacity:.3;font-size:10px}.file-item:hover .file-del{opacity:1}.sidebar-bottom{border-top:1px solid var(--line);padding:10px 12px;color:var(--muted);font-size:9px;line-height:1.7}.workspace{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}.tabs{height:39px;flex-shrink:0;display:flex;align-items:stretch;overflow:auto;background:#0b131e;border-bottom:1px solid var(--line);scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex-shrink:0;max-width:170px;display:flex;align-items:center;gap:9px;padding:0 12px;border-right:1px solid #1d2c40;color:#8297b2;font-size:10px}.tab.active{color:#f0f6ff;background:#142238;border-top:2px solid var(--cyan)}.tab-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tab-close{border:0;background:transparent;color:#8fa5c1;padding:0 2px;font-size:12px}.toolbar{min-height:43px;flex-shrink:0;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#111c2a;border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:none}.toolbar::-webkit-scrollbar{display:none}.action{border:1px solid #2b4059;background:#18273c;color:#c7d9f1;border-radius:7px;padding:7px 9px;font-size:10px;font-weight:800;white-space:nowrap}.action.primary{background:linear-gradient(135deg,#3c87f3,#3670d0);border-color:#4d9aff;color:white}.action.run{background:linear-gradient(135deg,#167c78,#1b9a88);border-color:#2ab6a3;color:#eafffc}.action.muted{background:transparent}.tool-sep{height:22px;width:1px;background:var(--line);margin:0 2px;flex-shrink:0}.lang-select{max-width:116px;min-width:80px;border:1px solid var(--line);background:#101b2a;color:#d7e6fa;border-radius:7px;padding:6px 7px;font-size:10px}
+.editor-wrap{position:relative;flex:1;min-height:0;background:#101722;display:flex;flex-direction:column}.editor-topline{height:26px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#7187a4;font-size:9px;letter-spacing:.7px;border-bottom:1px solid #202d3e}.editor-topline b{color:#a9bed8;font-weight:800}.editor-area{flex:1;min-height:0;overflow:hidden}.CodeMirror{height:100%;font:13px/1.62 "JetBrains Mono",Consolas,monospace;background:#101722;color:#d7e3f3}.CodeMirror-gutters{background:#0d1520;border-right:1px solid #243348}.CodeMirror-linenumber{color:#5e718e;padding:0 9px 0 5px}.CodeMirror-activeline-background{background:#172438}.CodeMirror-cursor{border-left:2px solid #74e0ed}.CodeMirror-selected{background:#254768!important}.CodeMirror-focused .CodeMirror-selected{background:#264b70!important}.CodeMirror-scroll{overscroll-behavior:contain}.CodeMirror-hints{background:#101d2e;border:1px solid #385273;color:#dbeaff}.CodeMirror-hint-active{background:#28548a;color:white}
+.terminal{height:0;flex-shrink:0;overflow:hidden;background:#0a111b;border-top:1px solid var(--line);display:flex;flex-direction:column;transition:height .16s ease}.terminal.open{height:190px}.terminal-head{height:35px;flex-shrink:0;display:flex;align-items:center;gap:9px;padding:0 12px;border-bottom:1px solid #1c2b40;font-size:9px;font-weight:900;letter-spacing:1px;color:#9cb0ca}.terminal-actions{margin-left:auto;display:flex;gap:6px}.terminal-actions button{background:transparent;border:0;color:#9cb0ca;font-size:10px}.terminal-output{padding:10px 12px;overflow:auto;flex:1;font:11px/1.55 "JetBrains Mono",monospace;color:#c8d7eb;white-space:pre-wrap;overflow-wrap:anywhere}.terminal-line{color:#6bd5bd}.terminal-error{color:#ff8b9b}
+.statusbar{height:23px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#0b1420;border-top:1px solid #203149;color:#7890ad;font-size:9px}.status-left,.status-right{display:flex;gap:12px;align-items:center}.status-green{color:var(--green)}
+.bottomnav{height:57px;flex-shrink:0;background:#0d1623;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}.navbtn{background:transparent;border:0;color:#7890ad;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;min-width:58px;padding:6px}.navbtn .navicon{font-size:17px}.navbtn.active{color:#72dbe9}
+.overlay{display:none;position:fixed;inset:0;z-index:20;background:#02060bd9;backdrop-filter:blur(8px);padding:18px;align-items:center;justify-content:center}.overlay.show{display:flex}.modal{width:min(560px,100%);max-height:85dvh;overflow:auto;background:#111d2d;border:1px solid #324b68;border-radius:16px;box-shadow:0 24px 90px #000a;padding:16px}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.modal-title{font-weight:900;font-size:15px}.modal-sub{color:var(--muted);font-size:10px;margin-top:4px}.close{border:1px solid var(--line);background:#1c2a3d;color:#d9e7f8;border-radius:8px;padding:7px 10px}.modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.template{border:1px solid #2b405a;background:#17253a;color:#dceaff;border-radius:11px;padding:13px;text-align:left}.template strong{display:block;font-size:12px;margin-bottom:4px}.template small{font-size:9px;color:#94a9c4;line-height:1.45}.project-card{display:flex;align-items:center;gap:10px;padding:12px 6px;border-bottom:1px solid #26374b}.project-card:last-child{border:0}.project-card .pico{font-size:18px}.project-card .pdesc{flex:1;min-width:0}.project-card strong{font-size:11px;display:block;overflow:hidden;text-overflow:ellipsis}.project-card small{font-size:9px;color:var(--muted)}.project-card button{border:1px solid #3a5270;background:#203653;color:#dceaff;border-radius:7px;padding:7px 9px;font-size:10px}.input{width:100%;border:1px solid #354c69;background:#0c1725;color:white;border-radius:9px;padding:11px;margin:7px 0 13px;outline:none}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #26374b;font-size:11px}.setting-row input{accent-color:#56cbd9}.empty{text-align:center;padding:25px 10px;color:#91a4bf;font-size:11px;line-height:1.7}
+.preview-frame{height:65dvh;max-height:650px;width:100%;border:1px solid #3c506a;border-radius:10px;background:white}.runtime-card{padding:12px;border:1px solid #28415d;border-radius:10px;background:#14253a;font-size:10px;line-height:1.7;color:#b7c9df}.runtime-card b{color:var(--cyan)}
+@media(max-width:760px){:root{--side:190px}.sidebar{position:absolute;z-index:10;top:0;bottom:0;left:0;transform:translateX(-105%);transition:transform .18s ease;box-shadow:20px 0 50px #0008}.sidebar.open{transform:translateX(0)}.sidebar-scrim{display:none;position:absolute;inset:0;background:#0008;z-index:9}.sidebar-scrim.show{display:block}.toolbar{padding:6px 8px}.action{padding:7px 8px}.projectbar{padding-left:10px}.topbar{padding:0 10px}.logo{font-size:13px}.pill{font-size:8px}.status-right{display:none}.bottomnav{height:53px}.CodeMirror{font-size:12px}}
+@media(min-width:761px){.bottomnav{height:42px}.navbtn{flex-direction:row;gap:7px}.navbtn .navicon{font-size:14px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">GAMEFORGE <span>/ MOBILE</span></div><div class="version">BUILD 0.1.0</div></header>
-<div class="sub">SEU LABORATÓRIO DE PROGRAMAÇÃO</div>
-<div class="fieldrow"><input id="filename" class="field" value="meu_jogo.py" aria-label="Nome do arquivo"><select id="language" class="field" aria-label="Linguagem"></select></div>
-<div class="actions"><button class="btn" onclick="newProject()">＋ NOVO</button><button class="btn" onclick="newGameTemplate()">JOGO 2D</button><button class="btn" onclick="saveProject()">↓ SALVAR</button><button class="btn" onclick="showProjects()">PROJETOS</button></div>
-<button class="btn primary" onclick="runCode()">▶ TESTAR / PRÉVIA</button>
-<div class="editorhead"><div class="eyebrow">EDITOR DE CÓDIGO</div><div class="langtag" id="langtag">PYTHON</div></div>
-<textarea id="code" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off" aria-label="Editor de código"></textarea>
-<div class="bottom"><span><span class="dot">●</span> OFFLINE</span><span id="status">Pronto • salve seus projetos</span></div>
-<div class="hint" style="font-size:10px;color:var(--muted)">25 linguagens para editar. A prévia executa HTML, CSS e JavaScript; outras linguagens precisam de seus próprios compiladores ou interpretadores.</div>
-<div class="overlay" id="preview"><div class="modalhead"><span>PRÉVIA DO PROJETO</span><button onclick="closePreview()">FECHAR ✕</button></div><iframe id="frame" class="frame" sandbox="allow-scripts allow-forms"></iframe></div>
-<div class="overlay" id="projects"><div class="modalhead"><span>MEUS PROJETOS</span><button onclick="closeProjects()">FECHAR ✕</button></div><div id="projectlist" class="projectlist"></div></div>
+<div id="app">
+  <header class="topbar">
+    <button class="iconbtn" id="menuBtn" aria-label="Abrir explorador">☰</button>
+    <div class="logo"><span class="logo-mark">G</span><span>GAMEFORGE <em>STUDIO</em></span></div>
+    <span class="pill">OFFLINE IDE</span>
+    <div class="top-spacer"></div>
+    <button class="iconbtn" onclick="openSettings()" title="Configurações">⚙</button>
+    <button class="iconbtn" onclick="openExport()" title="Exportar projeto">⇧</button>
+  </header>
+  <div class="projectbar">
+    <div style="min-width:0"><div class="project-name" id="projectTitle">Meu primeiro projeto</div><div class="project-meta" id="projectSub">Projeto local • GameForge 0.2.0</div></div>
+    <span class="saved" id="saveState">SALVO</span>
+    <div class="top-spacer"></div>
+    <button class="action muted" onclick="showProjects()">PROJETOS</button>
+    <button class="action primary" onclick="saveProject()">SALVAR</button>
+  </div>
+  <main class="main">
+    <div class="sidebar-scrim" id="sideScrim"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidehead"><span class="section-label">EXPLORADOR</span><span class="side-tools"><button class="mini" onclick="newFile()" title="Novo arquivo">＋</button><button class="mini" onclick="openTemplates()" title="Modelos">▦</button></span></div>
+      <div class="project-tree" id="fileTree"></div>
+      <div class="sidebar-bottom">
+        <div><span style="color:#65d9a7">●</span> PYTHON 3.12 EMBUTIDO</div>
+        <div>NUMPY + PILLOW • ARM64</div>
+        <div id="projectSize">0 arquivos</div>
+      </div>
+    </aside>
+    <section class="workspace">
+      <div class="tabs" id="tabs"></div>
+      <div class="toolbar">
+        <button class="action" onclick="newFile()">＋ ARQUIVO</button>
+        <button class="action" onclick="findInCode()">⌕ BUSCAR</button>
+        <div class="tool-sep"></div>
+        <select class="lang-select" id="langSelect" aria-label="Linguagem"></select>
+        <button class="action" onclick="toggleTerminal()">TERMINAL</button>
+        <div class="top-spacer"></div>
+        <button class="action run" onclick="runCurrent()">▶ EXECUTAR</button>
+      </div>
+      <div class="editor-wrap">
+        <div class="editor-topline"><span><b id="activeFileLabel">main.py</b> <span id="modeLabel">• PYTHON</span></span><span id="editorInfo">LINHAS 1 • UTF-8</span></div>
+        <div class="editor-area"><textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+      </div>
+      <div class="terminal" id="terminal">
+        <div class="terminal-head"><span>▸ TERMINAL / SAÍDA</span><span id="terminalState" style="color:var(--green)">PRONTO</span><div class="terminal-actions"><button onclick="clearTerminal()">LIMPAR</button><button onclick="toggleTerminal()">FECHAR ×</button></div></div>
+        <div class="terminal-output" id="terminalOutput"><span class="terminal-line">GameForge Studio 0.2.0</span>
+Editor iniciado. Execute Python ou abra a prévia web.</div>
+      </div>
+      <div class="statusbar"><div class="status-left"><span class="status-green">● ONLINE LOCAL</span><span id="cursorPos">Ln 1, Col 1</span></div><div class="status-right"><span id="languageStatus">Python</span><span>UTF-8</span><span>ESPAÇOS: 4</span></div></div>
+    </section>
+  </main>
+  <nav class="bottomnav">
+    <button class="navbtn active" data-page="editor" onclick="showPage('editor')"><span class="navicon">⌘</span>EDITOR</button>
+    <button class="navbtn" data-page="projects" onclick="showProjects()"><span class="navicon">▤</span>PROJETOS</button>
+    <button class="navbtn" data-page="templates" onclick="openTemplates()"><span class="navicon">◈</span>CRIAR</button>
+    <button class="navbtn" data-page="terminal" onclick="toggleTerminal()"><span class="navicon">›_</span>SAÍDA</button>
+    <button class="navbtn" data-page="settings" onclick="openSettings()"><span class="navicon">⚙</span>AJUSTES</button>
+  </nav>
+</div>
+
+<div class="overlay" id="templatesModal"><div class="modal">
+  <div class="modal-head"><div><div class="modal-title">Criar projeto</div><div class="modal-sub">Comece com uma base pronta e edite tudo.</div></div><button class="close" onclick="closeModal('templatesModal')">✕</button></div>
+  <div class="modal-grid">
+    <button class="template" onclick="createTemplate('python')"><strong>🐍 Python</strong><small>Projeto Python com saída no terminal e bibliotecas NumPy/Pillow.</small></button>
+    <button class="template" onclick="createTemplate('web')"><strong>🌐 Web App</strong><small>HTML, CSS e JavaScript com prévia local.</small></button>
+    <button class="template" onclick="createTemplate('game2d')"><strong>🎮 Jogo 2D Canvas</strong><small>Jogo com movimento, pontuação e colisão no canvas.</small></button>
+    <button class="template" onclick="createTemplate('blank')"><strong>▤ Projeto vazio</strong><small>Escolha o primeiro arquivo e monte sua estrutura.</small></button>
+  </div>
+</div></div>
+
+<div class="overlay" id="projectsModal"><div class="modal">
+  <div class="modal-head"><div><div class="modal-title">Meus projetos</div><div class="modal-sub">Salvos no armazenamento privado do Android.</div></div><button class="close" onclick="closeModal('projectsModal')">✕</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:10px"><button class="action primary" onclick="newProject()">＋ NOVO PROJETO</button><button class="action" onclick="importProject()">IMPORTAR BACKUP</button></div>
+  <div id="projectList"></div>
+</div></div>
+
+<div class="overlay" id="settingsModal"><div class="modal">
+  <div class="modal-head"><div><div class="modal-title">Preferências do editor</div><div class="modal-sub">Ajuste o ambiente de programação.</div></div><button class="close" onclick="closeModal('settingsModal')">✕</button></div>
+  <div class="setting-row"><span>Tamanho da fonte</span><span><button class="action" onclick="changeFont(-1)">−</button> <b id="fontValue">13 px</b> <button class="action" onclick="changeFont(1)">＋</button></span></div>
+  <div class="setting-row"><span>Quebra automática de linha</span><input id="wrapToggle" type="checkbox" onchange="setWrap(this.checked)"></div>
+  <div class="setting-row"><span>Realçar linha ativa</span><input id="activeLineToggle" type="checkbox" checked onchange="setActiveLine(this.checked)"></div>
+  <div class="setting-row"><span>Fechar parênteses automaticamente</span><input id="bracketsToggle" type="checkbox" checked onchange="setBrackets(this.checked)"></div>
+  <div class="setting-row"><span>Salvamento automático</span><input id="autosaveToggle" type="checkbox" checked onchange="autoSaveEnabled=this.checked"></div>
+  <div class="runtime-card" style="margin-top:14px"><b>RUNTIMES INCLUÍDOS</b><br>Python 3.12 • NumPy 1.26 • Pillow 10.1<br>HTML/CSS/JavaScript via Android WebView<br><span style="color:#ffce82">Java, C/C++, C#, Rust e outras linguagens podem ser editadas, mas ainda precisam de compiladores próprios para executar.</span></div>
+</div></div>
+
+<div class="overlay" id="previewModal"><div class="modal" style="width:min(900px,100%)">
+  <div class="modal-head"><div><div class="modal-title">Prévia do projeto</div><div class="modal-sub">Execução isolada no WebView.</div></div><button class="close" onclick="closePreview()">✕ FECHAR</button></div>
+  <iframe class="preview-frame" id="previewFrame" sandbox="allow-scripts allow-forms"></iframe>
+</div></div>
+
+<div class="overlay" id="searchModal"><div class="modal">
+  <div class="modal-head"><div><div class="modal-title">Buscar e substituir</div><div class="modal-sub">Localize texto no arquivo aberto.</div></div><button class="close" onclick="closeModal('searchModal')">✕</button></div>
+  <label class="section-label">BUSCAR</label><input class="input" id="searchText" placeholder="Texto que deseja encontrar">
+  <label class="section-label">SUBSTITUIR POR</label><input class="input" id="replaceText" placeholder="Novo texto (opcional)">
+  <div style="display:flex;gap:8px"><button class="action" onclick="searchNext()">PRÓXIMO</button><button class="action primary" onclick="replaceAll()">SUBSTITUIR TUDO</button></div>
+</div></div>
+
+<script src="codemirror/lib/codemirror.js"></script>
+<script src="codemirror/addon/edit/closebrackets.js"></script>
+<script src="codemirror/addon/edit/matchbrackets.js"></script>
+<script src="codemirror/addon/selection/active-line.js"></script>
+<script src="codemirror/addon/search/searchcursor.js"></script>
+<script src="codemirror/addon/dialog/dialog.js"></script>
+<script src="codemirror/addon/search/search.js"></script>
+<script src="codemirror/addon/hint/show-hint.js"></script>
+<script src="codemirror/addon/hint/anyword-hint.js"></script>
+<script src="codemirror/mode/clike/clike.js"></script>
+<script src="codemirror/mode/python/python.js"></script>
+<script src="codemirror/mode/javascript/javascript.js"></script>
+<script src="codemirror/mode/xml/xml.js"></script>
+<script src="codemirror/mode/css/css.js"></script>
+<script src="codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script src="codemirror/mode/lua/lua.js"></script>
+<script src="codemirror/mode/php/php.js"></script>
+<script src="codemirror/mode/ruby/ruby.js"></script>
+<script src="codemirror/mode/go/go.js"></script>
+<script src="codemirror/mode/rust/rust.js"></script>
+<script src="codemirror/mode/sql/sql.js"></script>
+<script src="codemirror/mode/yaml/yaml.js"></script>
+<script src="codemirror/mode/shell/shell.js"></script>
+<script src="codemirror/mode/r/r.js"></script>
+<script src="codemirror/mode/perl/perl.js"></script>
+<script src="codemirror/mode/markdown/markdown.js"></script>
 <script>
-const languages=['Python','JavaScript','TypeScript','HTML','CSS','Java','Kotlin','C','C++','C#','Lua','PHP','Ruby','Go','Rust','Dart','Swift','SQL','JSON','XML','YAML','Bash','R','Perl','Assembly'];
-const extensions={Python:'py',JavaScript:'js',TypeScript:'ts',HTML:'html',CSS:'css',Java:'java',Kotlin:'kt',C:'c','C++':'cpp','C#':'cs',Lua:'lua',PHP:'php',Ruby:'rb',Go:'go',Rust:'rs',Dart:'dart',Swift:'swift',SQL:'sql',JSON:'json',XML:'xml',YAML:'yaml',Bash:'sh',R:'r',Perl:'pl',Assembly:'asm'};
-const samples={Python:"# Meu primeiro projeto no GameForge\nprint('Olá, mundo!')\n",JavaScript:"console.log('Olá, mundo!');\n",HTML:"<!doctype html>\n<html>\n<head><meta name='viewport' content='width=device-width,initial-scale=1'><title>Meu jogo</title></head>\n<body>\n  <h1>Meu primeiro projeto</h1>\n  <p>Edite este arquivo e toque em TESTAR / PRÉVIA.</p>\n</body>\n</html>",CSS:"body {\n  background: #182233;\n  color: white;\n  font-family: sans-serif;\n  padding: 24px;\n}\n",Java:"public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"Olá, mundo!\");\n  }\n}\n",'C++':"#include <iostream>\nint main() {\n  std::cout << \"Olá, mundo!\\n\";\n  return 0;\n}\n"};
-const $=id=>document.getElementById(id);const lang=$('language'),code=$('code'),filename=$('filename');
-languages.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;lang.appendChild(o)});
-function setStatus(text){$('status').textContent=text}
-function cleanName(s){return s.trim().replace(/[\\/:*?"<>|]/g,'_')}
-function changeLanguage(){const l=lang.value;$('langtag').textContent=l.toUpperCase();if(!filename.value||filename.value.startsWith('meu_jogo.'))filename.value='meu_jogo.'+extensions[l]}
-function newProject(){const l=lang.value;filename.value='meu_jogo.'+extensions[l];code.value=samples[l]||'// Comece seu projeto aqui\n';setStatus('Novo arquivo • não salvo')}
-function newGameTemplate(){lang.value='HTML';changeLanguage();filename.value='jogo_2d.html';const closeScript='</'+'script>';code.value=['<!doctype html>','<meta name="viewport" content="width=device-width,initial-scale=1">','<title>Meu jogo 2D</title>','<style>body{margin:0;background:#101722;color:white;font:14px system-ui;text-align:center}canvas{display:block;margin:20px auto;max-width:95vw;background:#1c2d42;border:2px solid #65cce8;border-radius:10px}</style>','<h3>Meu primeiro jogo 2D</h3>','<p>Use as setas ou A/D para mover o quadrado.</p>','<canvas id="game" width="320" height="420"></canvas>','<script>','const c=document.getElementById("game"),x=c.getContext("2d");let player={x:145,y:350,w:30,h:30};const keys={};onkeydown=e=>keys[e.key.toLowerCase()]=true;onkeyup=e=>keys[e.key.toLowerCase()]=false;function loop(){if(keys.arrowleft||keys.a)player.x-=4;if(keys.arrowright||keys.d)player.x+=4;player.x=Math.max(0,Math.min(c.width-player.w,player.x));x.clearRect(0,0,c.width,c.height);x.fillStyle="#6edcf0";x.fillRect(player.x,player.y,player.w,player.h);requestAnimationFrame(loop)}loop();',closeScript].join('\n');setStatus('Modelo de jogo 2D criado • teste a prévia')}
-lang.addEventListener('change',changeLanguage);
-function getProjects(){try{return JSON.parse(localStorage.getItem('gameforge.projects')||'{}')}catch(e){return {}}}
-function saveProject(){let name=cleanName(filename.value);if(!name){alert('Digite um nome para o arquivo.');return}if(!name.includes('.'))name+='.'+extensions[lang.value];filename.value=name;const items=getProjects();items[name]={language:lang.value,code:code.value,updated:new Date().toLocaleString('pt-BR')};try{localStorage.setItem('gameforge.projects',JSON.stringify(items));setStatus('Salvo • '+name)}catch(e){alert('O armazenamento do app está cheio. Apague projetos antigos.')}}
-function showProjects(){const items=getProjects();const list=$('projectlist');list.innerHTML='';const names=Object.keys(items).sort();if(!names.length){list.innerHTML='<div class="empty">Nenhum projeto salvo ainda.<br>Toque em SALVAR para guardar seu primeiro arquivo.</div>'}else names.forEach(name=>{const row=document.createElement('div');row.className='project';const info=document.createElement('div');const strong=document.createElement('b');strong.textContent=name;const meta=document.createElement('div');meta.style.cssText='font-size:10px;color:var(--muted);margin-top:4px';meta.textContent=items[name].language+' • '+(items[name].updated||'');info.append(strong,meta);const open=document.createElement('button');open.textContent='ABRIR';open.onclick=()=>{filename.value=name;lang.value=items[name].language;changeLanguage();code.value=items[name].code;closeProjects();setStatus('Aberto • '+name)};row.append(info,open);list.appendChild(row)});$('projects').classList.add('open')}
-function closeProjects(){$('projects').classList.remove('open')}
-function runCode(){const l=lang.value;let html='';if(l==='HTML'){html=code.value}else if(l==='CSS'){html='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+code.value+'</style><h2>Prévia CSS</h2><p>Edite o CSS para alterar esta página.</p>'}else if(l==='JavaScript'){const encoded=btoa(unescape(encodeURIComponent(code.value)));html='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#101722;color:#eaf2ff;font:15px monospace;padding:16px}pre{white-space:pre-wrap;color:#9bd3ff}</style><h3>Saída JavaScript</h3><pre id="out"></pre><script>const out=document.getElementById("out");console.log=(...a)=>out.textContent+=a.join(" ")+"\\n";window.onerror=m=>out.textContent+="ERRO: "+m;try{(new Function(decodeURIComponent(escape(atob("'+encoded+'")))))()}catch(e){out.textContent+="ERRO: "+e}<\/script>'}else{alert('O editor aceita '+l+', mas o compilador/interpretador dessa linguagem ainda não está integrado. Nesta versão, a prévia local executa HTML, CSS e JavaScript.');return}$('frame').srcdoc=html;$('preview').classList.add('open');setStatus('Prévia aberta • '+l)}
-function closePreview(){$('preview').classList.remove('open');$('frame').srcdoc='about:blank'}
-lang.value='Python';changeLanguage();newProject();
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const extensions={py:"Python",js:"JavaScript",mjs:"JavaScript",ts:"TypeScript",html:"HTML",htm:"HTML",css:"CSS",java:"Java",kt:"Kotlin",kts:"Kotlin",c:"C",h:"C",cpp:"C++",hpp:"C++",cc:"C++",cs:"C#",lua:"Lua",php:"PHP",rb:"Ruby",go:"Go",rs:"Rust",dart:"Dart",swift:"Swift",sql:"SQL",json:"JSON",xml:"XML",yaml:"YAML",yml:"YAML",sh:"Bash",r:"R",pl:"Perl",md:"Markdown"};
+const langModes={Python:"python",JavaScript:"javascript",TypeScript:"text/typescript",HTML:"htmlmixed",CSS:"css",Java:"text/x-java",Kotlin:"text/x-kotlin",C:"text/x-csrc","C++":"text/x-c++src","C#":"text/x-csharp",Lua:"lua",PHP:"php",Ruby:"ruby",Go:"go",Rust:"rust",Dart:"dart",Swift:"text/x-swift",SQL:"sql",JSON:{name:"javascript",json:true},XML:"xml",YAML:"yaml",Bash:"shell",R:"r",Perl:"perl",Markdown:"markdown"};
+const codeSamples={
+"main.py":"# Bem-vindo ao GameForge Studio 0.2.0\nimport numpy as np\nfrom PIL import Image\n\nvalores = np.array([10, 20, 30, 40])\nprint('Olá, GameForge!')\nprint('Média:', valores.mean())\nprint('Python com NumPy e Pillow está pronto.')\n",
+"index.html":"<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Meu jogo</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <main><h1>Meu primeiro jogo</h1><p>Edite HTML, CSS e JavaScript no GameForge.</p><button id=\"play\">Começar</button></main>\n  <script src=\"script.js\"><\\/script>\n</body>\n</html>\n",
+"style.css":"* { box-sizing: border-box; }\nbody { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #111c2c; color: #e9f1ff; font-family: system-ui; }\nmain { text-align: center; padding: 28px; }\nbutton { padding: 12px 20px; border: 0; border-radius: 10px; background: #448dff; color: white; font-weight: 800; }\n",
+"script.js":"const button = document.querySelector('#play');\nbutton.addEventListener('click', () => {\n  button.textContent = 'Funcionou!';\n  console.log('Jogo iniciado.');\n});\n"
+};
+let project={projectName:"Meu primeiro projeto",files:[{name:"main.py",language:"Python",code:codeSamples["main.py"]}],activeFile:"main.py"};
+let editor=null,restoring=false,saveTimer=null,autoSaveEnabled=true,fontSize=13,wrapEnabled=false;
+function extOf(name){const parts=name.toLowerCase().split('.');return parts.length>1?parts.pop():""}
+function languageOf(name){return extensions[extOf(name)]||"Texto"}
+function safeName(name){return String(name||"").trim().replace(/[\\/:*?"<>|]/g,"_").replace(/\.\./g,"_").slice(0,80)}
+function activeFile(){return project.files.find(f=>f.name===project.activeFile)||project.files[0]}
+function modeFor(language){return langModes[language]||"text/plain"}
+function markDirty(){const state=$('saveState');state.textContent="ALTERAÇÕES";state.classList.add("dirty")}
+function setSaved(){const state=$('saveState');state.textContent="SALVO";state.classList.remove("dirty")}
+function toast(message){$('projectSub').textContent=message;setTimeout(()=>{$('projectSub').textContent="Projeto local • GameForge 0.2.0"},2400)}
+function updateProjectHead(){ $('projectTitle').textContent=project.projectName; $('projectSub').textContent="Projeto local • "+project.files.length+" arquivo(s)";$('projectSize').textContent=project.files.length+" arquivos • "+project.files.reduce((n,f)=>n+f.code.length,0).toLocaleString("pt-BR")+" caracteres"; }
+function setLanguageUI(language){$('langSelect').value=language;$('modeLabel').textContent="• "+language.toUpperCase();$('languageStatus').textContent=language;$('activeFileLabel').textContent=activeFile()?.name||"Sem arquivo"}
+function renderExplorer(){
+ const root=$('fileTree');root.innerHTML='<div class="folder-title">▾ <span>'+escapeHtml(project.projectName)+'</span></div>';
+ project.files.forEach(file=>{
+   const row=document.createElement("button");row.className="file-item"+(file.name===project.activeFile?" active":"");
+   const icon=document.createElement("span");icon.className="file-icon";icon.textContent=iconFor(file.name);
+   const label=document.createElement("span");label.className="file-name";label.textContent=file.name;
+   const del=document.createElement("span");del.className="file-del";del.textContent="×";del.title="Excluir arquivo";
+   del.onclick=(ev)=>{ev.stopPropagation();deleteFile(file.name)};
+   row.append(icon,label,del);row.onclick=()=>openFile(file.name);root.appendChild(row);
+ });
+ updateProjectHead();
+}
+function renderTabs(){
+ const tabs=$('tabs');tabs.innerHTML="";
+ project.files.forEach(file=>{
+  const tab=document.createElement("div");tab.className="tab"+(file.name===project.activeFile?" active":"");tab.onclick=()=>openFile(file.name);
+  const title=document.createElement("span");title.className="tab-label";title.textContent=iconFor(file.name)+"  "+file.name;
+  const close=document.createElement("button");close.className="tab-close";close.textContent="×";close.onclick=(ev)=>{ev.stopPropagation();if(project.files.length>1)deleteFile(file.name)};
+  tab.append(title,close);tabs.appendChild(tab);
+ });
+}
+function iconFor(name){const ext=extOf(name);return ({py:"Py",js:"JS",ts:"TS",html:"<>",css:"#",json:"{}",md:"M",java:"J",cpp:"C+"})[ext]||"•"}
+function escapeHtml(text){return String(text).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function installLanguageOptions(){
+ const select=$('langSelect');const list=["Python","JavaScript","TypeScript","HTML","CSS","Java","Kotlin","C","C++","C#","Lua","PHP","Ruby","Go","Rust","Dart","Swift","SQL","JSON","XML","YAML","Bash","R","Perl","Markdown","Texto"];
+ list.forEach(l=>{const option=document.createElement("option");option.value=l;option.textContent=l;select.appendChild(option)});
+ select.addEventListener("change",()=>{const f=activeFile();f.language=select.value;editor.setOption("mode",modeFor(f.language));setLanguageUI(f.language);markDirty();scheduleSave()});
+}
+function editorChanged(){
+ if(restoring)return;
+ const f=activeFile();if(!f)return;f.code=editor.getValue();markDirty();updateCursor();updateInfo();scheduleSave();
+}
+function updateCursor(){
+ const c=editor.getCursor();$('cursorPos').textContent="Ln "+(c.line+1)+", Col "+(c.ch+1);
+}
+function updateInfo(){const lines=editor.lineCount();$('editorInfo').textContent="LINHAS "+lines+" • UTF-8"}
+function loadActiveIntoEditor(){
+ const f=activeFile();if(!f)return;restoring=true;editor.setValue(f.code||"");editor.setOption("mode",modeFor(f.language));setLanguageUI(f.language);restoring=false;updateCursor();updateInfo();renderTabs();renderExplorer();
+}
+function openFile(name){if(name===project.activeFile)return;project.activeFile=name;loadActiveIntoEditor();closeSidebar();scheduleSave()}
+function newFile(){
+ const name=prompt("Nome do novo arquivo (ex.: player.py):","novo_arquivo.py");if(!name)return;
+ const safe=safeName(name);if(!safe)return;
+ if(project.files.some(f=>f.name===safe)){alert("Já existe um arquivo com esse nome.");return}
+ const language=languageOf(safe);const content=language==="Python"?"# "+safe+"\\n":"// "+safe+"\\n";
+ project.files.push({name:safe,language:language,code:content});project.activeFile=safe;loadActiveIntoEditor();markDirty();scheduleSave();toast("Arquivo criado: "+safe);
+}
+function deleteFile(name){
+ if(project.files.length<=1){alert("Um projeto precisa manter pelo menos um arquivo.");return}
+ if(!confirm("Excluir "+name+" do projeto?"))return;
+ project.files=project.files.filter(f=>f.name!==name);if(project.activeFile===name)project.activeFile=project.files[0].name;
+ loadActiveIntoEditor();markDirty();scheduleSave();
+}
+function newProject(){
+ const name=prompt("Nome do projeto:","Meu jogo novo");if(!name)return;
+ project={projectName:safeName(name)||"Meu projeto",files:[{name:"main.py",language:"Python",code:codeSamples["main.py"]}],activeFile:"main.py"};
+ loadActiveIntoEditor();markDirty();saveProject();toast("Novo projeto criado");
+}
+function projectData(){return {schemaVersion:2,projectName:project.projectName,activeFile:project.activeFile,files:project.files.map(f=>({name:f.name,language:f.language,code:f.code}))}}
+function nativeAvailable(){return typeof window.GameForgeNative!=="undefined"}
+function saveProject(){
+ clearTimeout(saveTimer);if(activeFile())activeFile().code=editor.getValue();
+ const json=JSON.stringify(projectData());
+ if(nativeAvailable()){
+  try{const result=JSON.parse(GameForgeNative.saveProject(project.projectName,json));if(!result.ok){terminalWrite(result.error||"Falha ao salvar.",true);return false}}
+  catch(error){terminalWrite("Falha ao salvar: "+error,true);return false}
+ }else{
+  try{localStorage.setItem("gameforge.project."+project.projectName,json)}catch(error){alert("Armazenamento indisponível: "+error);return false}
+ }
+ setSaved();updateProjectHead();return true;
+}
+function scheduleSave(){clearTimeout(saveTimer);if(!autoSaveEnabled)return;saveTimer=setTimeout(()=>{saveProject();$('terminalState').textContent="SALVAMENTO AUTOMÁTICO"},1800)}
+function showProjects(){
+ const list=$('projectList');list.innerHTML="";
+ let items=[];
+ if(nativeAvailable()){try{items=JSON.parse(GameForgeNative.listProjects())||[]}catch(e){items=[]}}
+ else{Object.keys(localStorage).filter(k=>k.startsWith("gameforge.project.")).forEach(k=>items.push({name:k.replace("gameforge.project.",""),updated:0}))}
+ if(!items.length){list.innerHTML='<div class="empty">Você ainda não tem projetos salvos.<br>Crie um projeto e toque em SALVAR.</div>'}
+ items.forEach(item=>{
+  const row=document.createElement("div");row.className="project-card";const icon=document.createElement("span");icon.className="pico";icon.textContent="▣";
+  const details=document.createElement("div");details.className="pdesc";const name=document.createElement("strong");name.textContent=item.name;const sub=document.createElement("small");sub.textContent=item.sizeBytes?Math.round(item.sizeBytes/1024)+" KB • "+new Date(item.updated).toLocaleString("pt-BR"):"Projeto local";details.append(name,sub);
+  const open=document.createElement("button");open.textContent="ABRIR";open.onclick=()=>loadProject(item.name);
+  const remove=document.createElement("button");remove.textContent="×";remove.onclick=()=>removeProject(item.name);
+  row.append(icon,details,open,remove);list.appendChild(row);
+ });
+ $('projectsModal').classList.add("show");
+}
+function loadProject(name){
+ let loaded=null;
+ try{if(nativeAvailable())loaded=JSON.parse(GameForgeNative.loadProject(name));else loaded=JSON.parse(localStorage.getItem("gameforge.project."+name)||"null")}catch(e){}
+ if(!loaded||loaded.ok===false){alert(loaded?.error||"Não foi possível abrir esse projeto.");return}
+ if(!Array.isArray(loaded.files)||!loaded.files.length){alert("O backup não contém arquivos válidos.");return}
+ project={projectName:loaded.projectName||name,files:loaded.files.map(f=>({name:safeName(f.name),language:f.language||languageOf(f.name),code:String(f.code||"")})),activeFile:loaded.activeFile||loaded.files[0].name};
+ if(!project.files.some(f=>f.name===project.activeFile))project.activeFile=project.files[0].name;
+ closeModal("projectsModal");loadActiveIntoEditor();setSaved();toast("Projeto aberto: "+project.projectName);
+}
+function removeProject(name){
+ if(!confirm("Excluir o projeto "+name+" permanentemente do armazenamento do GameForge?"))return;
+ if(nativeAvailable()){const result=JSON.parse(GameForgeNative.deleteProject(name));if(!result.ok){alert(result.error||"Falha ao excluir");return}}
+ else localStorage.removeItem("gameforge.project."+name);
+ showProjects();
+}
+function importProject(){
+ if(!nativeAvailable()){alert("Importação nativa indisponível nesta versão.");return}
+ GameForgeNative.openImportPicker();
+}
+window.importProjectJson=function(raw){
+ try{const data=JSON.parse(raw);if(!data||!Array.isArray(data.files)||!data.files.length)throw new Error("Backup inválido ou sem arquivos.");
+ const safeFiles=data.files.map(f=>{const name=safeName(f.name);if(!name)throw new Error("Nome de arquivo inválido.");return {name,language:f.language||languageOf(name),code:String(f.code||"")}});
+ project={projectName:safeName(data.projectName||"Projeto importado")||"Projeto importado",files:safeFiles,activeFile:data.activeFile||safeFiles[0].name};
+ if(!project.files.some(f=>f.name===project.activeFile))project.activeFile=project.files[0].name;
+ closeModal("projectsModal");loadActiveIntoEditor();markDirty();saveProject();toast("Backup importado com sucesso");
+ }catch(error){alert("Não foi possível importar: "+error.message)}
+};
+function openExport(){
+ if(!saveProject())return;
+ if(!nativeAvailable()){alert("Exportação nativa indisponível.");return}
+ const result=JSON.parse(GameForgeNative.exportProject(project.projectName,JSON.stringify(projectData())));
+ if(!result.ok)alert(result.error||"Falha ao exportar.");else toast("Arquivo ZIP pronto para compartilhar");
+}
+function openTemplates(){$('templatesModal').classList.add("show")}
+function createTemplate(type){
+ closeModal("templatesModal");
+ if(type==="python"){project={projectName:"Projeto Python",files:[{name:"main.py",language:"Python",code:codeSamples["main.py"]}],activeFile:"main.py"}}
+ else if(type==="web"){project={projectName:"Projeto Web",files:[{name:"index.html",language:"HTML",code:codeSamples["index.html"]},{name:"style.css",language:"CSS",code:codeSamples["style.css"]},{name:"script.js",language:"JavaScript",code:codeSamples["script.js"]}],activeFile:"index.html"}}
+ else if(type==="game2d"){project={projectName:"Meu Jogo 2D",files:[{name:"index.html",language:"HTML",code:gameHtml()},{name:"game.js",language:"JavaScript",code:gameJs()},{name:"style.css",language:"CSS",code:gameCss()}],activeFile:"index.html"}}
+ else project={projectName:"Projeto vazio",files:[{name:"main.py",language:"Python",code:"# Seu projeto começa aqui\\n"}],activeFile:"main.py"};
+ loadActiveIntoEditor();markDirty();saveProject();toast("Modelo criado");
+}
+function gameHtml(){return '<!doctype html>\\n<html lang="pt-BR">\\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meu Jogo 2D</title><link rel="stylesheet" href="style.css"></head>\\n<body><h2>Meu primeiro jogo</h2><p>Use A/D ou as setas para mover. Pegue as estrelas!</p><canvas id="game" width="360" height="480"></canvas><p id="score">Pontos: 0</p><script src="game.js"><\\\\/script></body>\\n</html>\\n'}
+function gameCss(){return 'body{margin:0;min-height:100vh;background:#0c1523;color:#edf4ff;font-family:system-ui;text-align:center;padding:18px;box-sizing:border-box}canvas{width:min(100%,360px);height:auto;background:linear-gradient(#182e4b,#101722);border:2px solid #68d4e6;border-radius:14px;touch-action:none}p{color:#aabed8}\\n'}
+function gameJs(){return 'const canvas=document.querySelector("#game");\\nconst ctx=canvas.getContext("2d");\\nconst player={x:160,y:410,w:34,h:34,speed:4};\\nconst star={x:70,y:80,r:11};\\nconst keys={};let score=0;\\naddEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);\\naddEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);\\ncanvas.addEventListener("touchmove",e=>{const r=canvas.getBoundingClientRect();player.x=(e.touches[0].clientX-r.left)*canvas.width/r.width-player.w/2;e.preventDefault()},{passive:false});\\nfunction loop(){if(keys.arrowleft||keys.a)player.x-=player.speed;if(keys.arrowright||keys.d)player.x+=player.speed;player.x=Math.max(0,Math.min(canvas.width-player.w,player.x));\\nif(Math.hypot(player.x+player.w/2-star.x,player.y+player.h/2-star.y)<26){score++;star.x=20+Math.random()*(canvas.width-40);star.y=40+Math.random()*260;document.querySelector("#score").textContent="Pontos: "+score}\\nctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#ffd76b";ctx.beginPath();ctx.arc(star.x,star.y,star.r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#62dce8";ctx.fillRect(player.x,player.y,player.w,player.h);requestAnimationFrame(loop)}loop();\\n'}
+function runCurrent(){
+ const file=activeFile();if(!file)return;file.code=editor.getValue();const language=file.language;
+ showPage("editor");toggleTerminal(true);clearTerminal();
+ if(language==="Python"){
+  terminalWrite("Executando Python 3.12 no dispositivo…",false);
+  if(!nativeAvailable()){terminalWrite("Runtime Python não disponível.",true);return}
+  try{const output=GameForgeNative.runPython(file.code);terminalWrite(output||"Sem saída.",String(output).startsWith("ERRO"));$('terminalState').textContent="EXECUTADO"}catch(error){terminalWrite(String(error),true)}
+ }else if(language==="HTML"){openPreview(file.code);$('terminalState').textContent="PRÉVIA"}
+ else if(language==="CSS"){openPreview('<!doctype html><meta charset="utf-8"><style>'+file.code+'</style><main><h2>Prévia CSS</h2><p>Edite o estilo e execute novamente.</p><button>Botão de teste</button></main>');$('terminalState').textContent="PRÉVIA"}
+ else if(language==="JavaScript"){const encoded=btoa(unescape(encodeURIComponent(file.code)));const html='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#0d1726;color:#e9f1ff;font:13px monospace;padding:18px}pre{white-space:pre-wrap;color:#a8d7ff}</style><h3>Saída JavaScript</h3><pre id="out"></pre><script>const out=document.getElementById("out");console.log=(...a)=>out.textContent+=a.join(" ")+"\\\\n";window.onerror=m=>out.textContent+="ERRO: "+m;try{(new Function(decodeURIComponent(escape(atob("'+encoded+'")))))()}catch(e){out.textContent+="ERRO: "+e}<\\\\/script>';
+  openPreview(html);$('terminalState').textContent="PRÉVIA";
+ }else{
+  terminalWrite("Este arquivo está em "+language+". O editor oferece realce de sintaxe, mas o compilador dessa linguagem ainda não está instalado. Python e Web (HTML/CSS/JS) são os runtimes disponíveis nesta versão.",true);
+  $('terminalState').textContent="SEM COMPILADOR";
+ }
+}
+function openPreview(html){$('previewFrame').srcdoc=html;$('previewModal').classList.add("show")}
+function closePreview(){$('previewModal').classList.remove("show");$('previewFrame').srcdoc="about:blank"}
+function terminalWrite(text,isError){const out=$('terminalOutput');const line=document.createElement("div");line.className=isError?"terminal-error":"";line.textContent=String(text);out.appendChild(line);out.scrollTop=out.scrollHeight}
+function clearTerminal(){$('terminalOutput').innerHTML=""}
+function toggleTerminal(force){const panel=$('terminal');const should=typeof force==="boolean"?force:!panel.classList.contains("open");panel.classList.toggle("open",should);if(should){setTimeout(()=>editor.refresh(),190)}}
+function findInCode(){$('searchModal').classList.add("show");$('searchText').focus()}
+function searchNext(){const query=$('searchText').value;if(!query)return;const cursor=editor.getSearchCursor(query,editor.getCursor());if(!cursor.findNext()){const first=editor.getSearchCursor(query,{line:0,ch:0});if(!first.findNext()){toast("Texto não encontrado");return}first.select()}else cursor.select();editor.focus();closeModal("searchModal")}
+function replaceAll(){const query=$('searchText').value;if(!query)return;const replacement=$('replaceText').value;const cursor=editor.getSearchCursor(query,{line:0,ch:0});let count=0;while(cursor.findNext()){cursor.replace(replacement);count++}closeModal("searchModal");toast(count+" substituição(ões)");}
+function changeFont(delta){fontSize=Math.max(10,Math.min(22,fontSize+delta));document.querySelector(".CodeMirror").style.fontSize=fontSize+"px";$('fontValue').textContent=fontSize+" px";editor.refresh()}
+function setWrap(on){wrapEnabled=on;editor.setOption("lineWrapping",on)}
+function setActiveLine(on){editor.setOption("styleActiveLine",on)}
+function setBrackets(on){editor.setOption("autoCloseBrackets",on)}
+function openSettings(){$('settingsModal').classList.add("show")}
+function closeModal(id){$(id).classList.remove("show")}
+function showPage(page){document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="editor"){closeModal("projectsModal");closeModal("templatesModal")}}
+function closeSidebar(){$('sidebar').classList.remove("open");$('sideScrim').classList.remove("show")}
+$('menuBtn').onclick=()=>{$('sidebar').classList.toggle("open");$('sideScrim').classList.toggle("show",$('sidebar').classList.contains("open"))};
+$('sideScrim').onclick=closeSidebar;
+document.querySelectorAll(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)o.classList.remove("show")}));
+function initialize(){
+ installLanguageOptions();
+ editor=CodeMirror.fromTextArea($('editor'),{theme:"material-darker",lineNumbers:true,styleActiveLine:true,matchBrackets:true,autoCloseBrackets:true,indentUnit:4,tabSize:4,indentWithTabs:false,mode:"python",lineWrapping:false,scrollbarStyle:"native",viewportMargin:30,extraKeys:{"Ctrl-S":saveProject,"Cmd-S":saveProject,"Ctrl-F":findInCode,"Cmd-F":findInCode,"Ctrl-Space":"autocomplete","Tab":cm=>{if(cm.somethingSelected())cm.indentSelection("add");else cm.replaceSelection("    ","end")}}});
+ editor.on("change",editorChanged);editor.on("cursorActivity",updateCursor);
+ setLanguageUI(activeFile().language);loadActiveIntoEditor();setSaved();
+}
+initialize();
+})();
 </script>
 </body>
 </html>
