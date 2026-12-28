@@ -20,6 +20,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
+import com.chaquo.python.PyObject;
+import com.chaquo.python.Python;
+import com.chaquo.python.android.AndroidPlatform;
 
 public class MainActivity extends Activity {
     private static final int REQUEST_SAVE = 4101;
@@ -112,6 +115,33 @@ public class MainActivity extends Activity {
                 intent.setType("*/*");
                 startActivityForResult(intent, REQUEST_OPEN);
             });
+        }
+
+        @JavascriptInterface
+        public void runPython(String code) {
+            final String source = code == null ? "" : code;
+            Thread worker = new Thread(() -> {
+                String output;
+                try {
+                    if (!Python.isStarted()) {
+                        Python.start(new AndroidPlatform(MainActivity.this));
+                    }
+                    PyObject result = Python.getInstance().getModule("runner").callAttr("run_code", source);
+                    output = result.toString();
+                } catch (Throwable error) {
+                    output = "Falha ao iniciar o Python: " + error.getClass().getSimpleName()
+                        + ": " + String.valueOf(error.getMessage());
+                }
+                final String safeOutput = JSONObject.quote(output);
+                runOnUiThread(() -> {
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                            "window.onNativePythonResult && window.onNativePythonResult(" + safeOutput + ");", null
+                        );
+                    }
+                });
+            }, "GameForge-Python");
+            worker.start();
         }
     }
 
