@@ -38,7 +38,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = backgroundColor
         window.navigationBarColor = backgroundColor
-        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC)
 
         channelSteps[0][0] = true
         channelSteps[0][4] = true
