@@ -36,7 +36,7 @@
     <button class="iconbtn" onclick="openExport()" title="Exportar projeto">⇧</button>
   </header>
   <div class="projectbar">
-    <div style="min-width:0"><div class="project-name" id="projectTitle">Meu primeiro projeto</div><div class="project-meta" id="projectSub">Projeto local • GameForge 0.2.0</div></div>
+    <div style="min-width:0"><div class="project-name" id="projectTitle">Meu primeiro projeto</div><div class="project-meta" id="projectSub">Projeto local • GameForge 0.2.1</div></div>
     <span class="saved" id="saveState">SALVO</span>
     <div class="top-spacer"></div>
     <button class="action muted" onclick="showProjects()">PROJETOS</button>
@@ -70,7 +70,7 @@
       </div>
       <div class="terminal" id="terminal">
         <div class="terminal-head"><span>▸ TERMINAL / SAÍDA</span><span id="terminalState" style="color:var(--green)">PRONTO</span><div class="terminal-actions"><button onclick="clearTerminal()">LIMPAR</button><button onclick="toggleTerminal()">FECHAR ×</button></div></div>
-        <div class="terminal-output" id="terminalOutput"><span class="terminal-line">GameForge Studio 0.2.0</span>
+        <div class="terminal-output" id="terminalOutput"><span class="terminal-line">GameForge Studio 0.2.1</span>
 Editor iniciado. Execute Python ou abra a prévia web.</div>
       </div>
       <div class="statusbar"><div class="status-left"><span class="status-green">● ONLINE LOCAL</span><span id="cursorPos">Ln 1, Col 1</span></div><div class="status-right"><span id="languageStatus">Python</span><span>UTF-8</span><span>ESPAÇOS: 4</span></div></div>
@@ -158,7 +158,7 @@ const $=id=>document.getElementById(id);
 const extensions={py:"Python",js:"JavaScript",mjs:"JavaScript",ts:"TypeScript",html:"HTML",htm:"HTML",css:"CSS",java:"Java",kt:"Kotlin",kts:"Kotlin",c:"C",h:"C",cpp:"C++",hpp:"C++",cc:"C++",cs:"C#",lua:"Lua",php:"PHP",rb:"Ruby",go:"Go",rs:"Rust",dart:"Dart",swift:"Swift",sql:"SQL",json:"JSON",xml:"XML",yaml:"YAML",yml:"YAML",sh:"Bash",r:"R",pl:"Perl",md:"Markdown"};
 const langModes={Python:"python",JavaScript:"javascript",TypeScript:"text/typescript",HTML:"htmlmixed",CSS:"css",Java:"text/x-java",Kotlin:"text/x-kotlin",C:"text/x-csrc","C++":"text/x-c++src","C#":"text/x-csharp",Lua:"lua",PHP:"php",Ruby:"ruby",Go:"go",Rust:"rust",Dart:"dart",Swift:"text/x-swift",SQL:"sql",JSON:{name:"javascript",json:true},XML:"xml",YAML:"yaml",Bash:"shell",R:"r",Perl:"perl",Markdown:"markdown"};
 const codeSamples={
-"main.py":"# Bem-vindo ao GameForge Studio 0.2.0\nimport numpy as np\nfrom PIL import Image\n\nvalores = np.array([10, 20, 30, 40])\nprint('Olá, GameForge!')\nprint('Média:', valores.mean())\nprint('Python com NumPy e Pillow está pronto.')\n",
+"main.py":"# Bem-vindo ao GameForge Studio 0.2.1\nimport numpy as np\nfrom PIL import Image\n\nvalores = np.array([10, 20, 30, 40])\nprint('Olá, GameForge!')\nprint('Média:', valores.mean())\nprint('Python com NumPy e Pillow está pronto.')\n",
 "index.html":"<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Meu jogo</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <main><h1>Meu primeiro jogo</h1><p>Edite HTML, CSS e JavaScript no GameForge.</p><button id=\"play\">Começar</button></main>\n  <script src=\"script.js\">" + "<" + "/script>\n</body>\n</html>\n",
 "style.css":"* { box-sizing: border-box; }\nbody { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #111c2c; color: #e9f1ff; font-family: system-ui; }\nmain { text-align: center; padding: 28px; }\nbutton { padding: 12px 20px; border: 0; border-radius: 10px; background: #448dff; color: white; font-weight: 800; }\n",
 "script.js":"const button = document.querySelector('#play');\nbutton.addEventListener('click', () => {\n  button.textContent = 'Funcionou!';\n  console.log('Jogo iniciado.');\n});\n"
@@ -172,7 +172,7 @@ function activeFile(){return project.files.find(f=>f.name===project.activeFile)|
 function modeFor(language){return langModes[language]||"text/plain"}
 function markDirty(){const state=$('saveState');state.textContent="ALTERAÇÕES";state.classList.add("dirty")}
 function setSaved(){const state=$('saveState');state.textContent="SALVO";state.classList.remove("dirty")}
-function toast(message){$('projectSub').textContent=message;setTimeout(()=>{$('projectSub').textContent="Projeto local • GameForge 0.2.0"},2400)}
+function toast(message){$('projectSub').textContent=message;setTimeout(()=>{$('projectSub').textContent="Projeto local • GameForge 0.2.1"},2400)}
 function updateProjectHead(){ $('projectTitle').textContent=project.projectName; $('projectSub').textContent="Projeto local • "+project.files.length+" arquivo(s)";$('projectSize').textContent=project.files.length+" arquivos • "+project.files.reduce((n,f)=>n+f.code.length,0).toLocaleString("pt-BR")+" caracteres"; }
 function setLanguageUI(language){$('langSelect').value=language;$('modeLabel').textContent="• "+language.toUpperCase();$('languageStatus').textContent=language;$('activeFileLabel').textContent=activeFile()?.name||"Sem arquivo"}
 function renderExplorer(){
