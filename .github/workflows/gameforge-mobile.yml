@@ -22,6 +22,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Python for Chaquopy
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -30,16 +34,20 @@ jobs:
         run: |
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-      - name: Build debug APK
+      - name: Build debug APK with embedded Python and offline libraries
         run: gradle --no-daemon -p gameforge assembleDebug
       - name: Verify APK
         run: |
-          test -s gameforge/app/build/outputs/apk/debug/app-debug.apk
-          ls -lh gameforge/app/build/outputs/apk/debug/app-debug.apk
+          APK="gameforge/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          SIZE=$(stat -c%s "$APK")
+          echo "APK size: $SIZE bytes"
+          ls -lh "$APK"
+          unzip -t "$APK" >/dev/null
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GameForge-Studio-0.2.0-APK
+          name: GameForge-Studio-0.3.0-APK
           path: gameforge/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
