@@ -1,24 +1,28 @@
-# GameForge Studio Mobile 0.2.0
+# GameForge Studio Mobile 0.3.0
 
-IDE Android experimental, offline-first e adaptada a telas pequenas.
+IDE offline-first para Android, com editor de código, projetos locais e execução integrada de scripts.
 
-## Recursos
-- Editor para 49 linguagens e formatos.
-- Abas por arquivo, numeração de linhas e indentação com Tab.
-- Salvamento automático e projetos locais.
-- Criar, abrir, pesquisar e apagar projetos.
-- Importar e exportar projetos JSON usando o seletor de arquivos Android.
+## Interface e editor
+- Interface redesenhada para telas móveis, com animações de entrada, transições, realces de foco e efeitos discretos.
+- Seletor visual pesquisável para criar arquivos em 49 linguagens e formatos.
+- Abas por arquivo, numeração de linhas, indentação com Tab e salvamento automático.
+- Criar, abrir, pesquisar, importar e exportar projetos.
 - Busca e substituição de texto; formatação básica de JSON, HTML e CSS.
-- Modelos offline: jogo 2D Canvas, HTML, Python, C++, Java, Lua e Godot GDScript.
+- Modelos offline para jogo 2D Canvas, HTML, Python, C++, Java, Lua e Godot GDScript.
 - Prévia isolada para HTML, CSS e JavaScript.
-- Console simples e configurações de fonte e tabulação.
 
-## Limitações
-Esta é uma IDE/editor. Ainda não incorpora toolchains para executar todas as 49 linguagens. Execução local nesta versão: HTML, CSS e JavaScript. Python, C/C++, Java, Kotlin, Rust, Godot e demais linguagens exigem runtimes e compiladores dedicados, que aumentam o tamanho do APK e os requisitos de memória.
+## Execução embarcada nesta versão
+- Python 3.10 offline, com captura de saída e erros.
+- Bibliotecas incluídas: NumPy, SciPy, pandas, Matplotlib, Pillow, SymPy, Requests, scikit-learn, OpenCV e statsmodels.
+- HTML, CSS e JavaScript executados na prévia local do WebView.
+- As outras linguagens continuam disponíveis para edição e organização de arquivos. Seus compiladores/ambientes de execução ainda não estão integrados.
+
+## Compatibilidade
+- minSdk 24.
+- APK configurado para arm64-v8a, adequado a celulares Android atuais de 64 bits.
+- Python é inicializado sob demanda, apenas quando um script Python é executado.
 
 ## Build
-JDK 17, Android SDK 35, Gradle 8.9:
+JDK 17, Android SDK 35, Gradle 8.9 e Python 3.10:
 
     gradle --no-daemon -p gameforge assembleDebug
-
-Saída: app/build/outputs/apk/debug/app-debug.apk
