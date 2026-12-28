@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      STARGATE_SAMPLE_PACK_COMMIT: dbfd6ec52d4ed53b60bdbea5fc6adf295127c027
 
     steps:
       - name: Check out source
@@ -37,15 +38,38 @@ jobs:
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
-      - name: Generate original sample library
+      - name: Generate original VN Studio loops
         run: python3 tools/generate_sample_pack.py
+
+      - name: Download pinned CC0 Stargate sample library
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output /tmp/stargate-sample-pack.zip \
+            "https://github.com/stargatedaw/stargate-sample-pack/archive/${STARGATE_SAMPLE_PACK_COMMIT}.zip"
+          mkdir -p /tmp/stargate-sample-pack-source
+          unzip -q /tmp/stargate-sample-pack.zip -d /tmp/stargate-sample-pack-source
+          SOURCE_ROOT="$(find /tmp/stargate-sample-pack-source -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          mkdir -p app/src/main/assets/stargate
+          cp -a "$SOURCE_ROOT/stargate-sample-pack/." app/src/main/assets/stargate/
+          cp "$SOURCE_ROOT/LICENSE" app/src/main/assets/stargate/STARGATE_CC0_LICENSE.txt
+          cp "$SOURCE_ROOT/README.md" app/src/main/assets/stargate/STARGATE_README.md
+          find app/src/main/assets/stargate -type f ! -iname '*.wav' ! -iname '*.md' -delete
+          WAV_COUNT="$(find app/src/main/assets/stargate -type f -iname '*.wav' | wc -l)"
+          echo "Bundled WAV sample count: $WAV_COUNT"
+          test "$WAV_COUNT" -ge 340
+          du -sh app/src/main/assets/stargate
 
       - name: Build review APK
         run: gradle --no-daemon :app:assembleRelease
 
+      - name: Report APK size
+        run: |
+          ls -lh app/build/outputs/apk/release/app-release.apk
+          stat -c 'APK_BYTES=%s' app/build/outputs/apk/release/app-release.apk
+
       - name: Upload review APK
         uses: actions/upload-artifact@v4
         with:
-          name: VN-Studio-review-APK
+          name: VN-Studio-0.3.0-review-APK
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
