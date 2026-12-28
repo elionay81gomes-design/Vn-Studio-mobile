@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build GameForge Studio 0.2.0
+    name: Build GameForge Studio 0.2.1
     runs-on: ubuntu-24.04
     env:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -127,7 +127,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GameForge-Studio-0.2.0-ARM64-APK
+          name: GameForge-Studio-0.2.1-ARM64-APK
           path: gameforge/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
