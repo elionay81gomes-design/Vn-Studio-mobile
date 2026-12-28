@@ -17,18 +17,20 @@ import org.json.JSONObject
 
 class MainActivity : Activity() {
 
-    private val backgroundColor = Color.rgb(14, 16, 21)
-    private val panelColor = Color.rgb(25, 29, 39)
-    private val cellColor = Color.rgb(38, 44, 57)
-    private val accentColor = Color.rgb(185, 239, 106)
-    private val primaryText = Color.rgb(235, 239, 245)
-    private val mutedText = Color.rgb(137, 147, 164)
+    private val backgroundColor = Color.rgb(18, 19, 22)
+    private val panelColor = Color.rgb(37, 39, 43)
+    private val cellColor = Color.rgb(48, 51, 56)
+    private val accentColor = Color.rgb(255, 153, 43)
+    private val primaryText = Color.rgb(239, 240, 242)
+    private val mutedText = Color.rgb(151, 154, 160)
 
     private var bpm = 110
     private var masterVolume = 0.80f
     private var isPlaying = false
-    private var activeTab = "CHANNEL RACK"
+    private var activeTab = "PLAYLIST"
     private var sampleCategory = "ALL"
+    private var soundPage = 0
+    private var isSongMode = true
     private var previewingSample = ""
 
     private val channelNames = listOf("KICK", "SNARE", "HI-HAT", "BASS")
@@ -88,19 +90,18 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun actionButton(
-        value: String,
-        fill: Int,
-        ink: Int = primaryText,
-        onTap: () -> Unit
-    ): TextView {
+    private fun actionButton(value: String, fill: Int, ink: Int = primaryText, onTap: () -> Unit): TextView {
         return TextView(this).apply {
             text = value
-            textSize = 12f
+            textSize = 10f
             setTextColor(ink)
             gravity = Gravity.CENTER
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-            setBackgroundColor(fill)
+            setPadding(dp(7), dp(5), dp(7), dp(5))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(fill)
+                cornerRadius = dp(4).toFloat()
+                setStroke(dp(1), Color.rgb(64, 67, 72))
+            }
             isClickable = true
             isFocusable = true
             setOnClickListener { onTap() }
@@ -108,151 +109,155 @@ class MainActivity : Activity() {
     }
 
     private fun render() {
-        val page = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(10), dp(14), dp(8))
+            setPadding(dp(5), dp(4), dp(5), dp(3))
             setBackgroundColor(backgroundColor)
         }
 
-        val header = LinearLayout(this).apply {
+        val menu = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(6), 0, dp(4), 0)
+            setBackgroundColor(panelColor)
         }
-        val brandBlock = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        menu.addView(label("VN", 17f, accentColor, true), LinearLayout.LayoutParams(dp(28), dp(30)))
+        menu.addView(label("STUDIO", 11f, primaryText, true), LinearLayout.LayoutParams(dp(60), dp(30)))
+        for (name in listOf("FILE", "EDIT", "ADD", "PATTERNS", "VIEW", "OPTIONS", "TOOLS")) {
+            menu.addView(actionButton(name, panelColor, mutedText) {
+                when (name) {
+                    "FILE" -> saveProject()
+                    "VIEW" -> { activeTab = "PLAYLIST"; render() }
+                    else -> Toast.makeText(this, "$name menu", Toast.LENGTH_SHORT).show()
+                }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(27)))
         }
-        brandBlock.addView(label("VN STUDIO", 21f, accentColor, true))
-        brandBlock.addView(label("MOBILE WORKSTATION  •  EARLY BUILD", 9f, mutedText))
-        header.addView(brandBlock, LinearLayout.LayoutParams(0, dp(48), 1f))
-        header.addView(label("PROJECT 01", 10f, mutedText, true))
-        header.addView(actionButton("SAVE", panelColor, accentColor) { saveProject() })
-        header.addView(actionButton("LOAD", panelColor, primaryText) { loadProject() })
-        page.addView(header)
+        menu.addView(label("UNTITLED_01", 8f, mutedText, true), LinearLayout.LayoutParams(0, dp(28), 1f))
+        menu.addView(actionButton("SAVE", cellColor, accentColor) { saveProject() },
+            LinearLayout.LayoutParams(dp(45), dp(26)))
+        menu.addView(actionButton("LOAD", cellColor, primaryText) { loadProject() },
+            LinearLayout.LayoutParams(dp(45), dp(26)))
+        root.addView(menu, LinearLayout.LayoutParams(-1, dp(32)))
 
         val transport = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(7), dp(8), dp(7))
-            setBackgroundColor(panelColor)
+            setPadding(dp(5), dp(4), dp(5), dp(4))
+            setBackgroundColor(Color.rgb(29, 31, 35))
         }
-
-        val playButton = actionButton(
-            if (isPlaying) "■  STOP" else "▶  PLAY",
-            accentColor,
-            backgroundColor
-        ) {
-            if (isPlaying) {
-                engine.stop()
-                isPlaying = false
-            } else {
-                try {
-                    engine.start()
-                    isPlaying = true
-                } catch (error: Exception) {
-                    isPlaying = false
-                }
-            }
+        transport.addView(actionButton(if (isPlaying) "Ⅱ" else "▶", accentColor, backgroundColor) {
+            if (isPlaying) { engine.stop(); isPlaying = false }
+            else try { engine.start(); isPlaying = true }
+            catch (_: Exception) { isPlaying = false; Toast.makeText(this, "Audio engine unavailable", Toast.LENGTH_SHORT).show() }
             render()
-        }
-        transport.addView(playButton, LinearLayout.LayoutParams(dp(88), dp(38)))
+        }, LinearLayout.LayoutParams(dp(38), dp(32)))
+        transport.addView(actionButton("■", cellColor) {
+            if (isPlaying) engine.stop()
+            isPlaying = false
+            render()
+        }, LinearLayout.LayoutParams(dp(34), dp(32)))
+        transport.addView(actionButton("●", cellColor, Color.rgb(239, 83, 80)) {
+            Toast.makeText(this, "Recording will be added in a future build", Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(dp(30), dp(32)))
 
-        val tempoBlock = LinearLayout(this).apply {
+        val tempo = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(5), 0, dp(5), 0)
         }
-        val minus = actionButton("−", cellColor) {
-            bpm = (bpm - 1).coerceAtLeast(40)
-            render()
-        }
-        val plus = actionButton("+", cellColor) {
-            bpm = (bpm + 1).coerceAtMost(240)
-            render()
-        }
-        tempoBlock.addView(minus, LinearLayout.LayoutParams(dp(34), dp(36)))
-        val tempoLabel = label(bpm.toString() + " BPM", 13f, primaryText, true).apply {
-            gravity = Gravity.CENTER
-        }
-        tempoBlock.addView(tempoLabel, LinearLayout.LayoutParams(dp(82), dp(36)))
-        tempoBlock.addView(plus, LinearLayout.LayoutParams(dp(34), dp(36)))
-        val tempoParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        )
-        tempoParams.leftMargin = dp(8)
-        transport.addView(tempoBlock, tempoParams)
-        page.addView(transport, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(52)
-        ).apply { topMargin = dp(8) })
+        tempo.addView(label("BPM", 8f, mutedText, true))
+        tempo.addView(actionButton("−", cellColor) { bpm = (bpm - 1).coerceAtLeast(40); render() },
+            LinearLayout.LayoutParams(dp(26), dp(29)))
+        tempo.addView(label("%03d".format(bpm), 14f, primaryText, true).apply { gravity = Gravity.CENTER },
+            LinearLayout.LayoutParams(dp(42), dp(29)))
+        tempo.addView(actionButton("+", cellColor) { bpm = (bpm + 1).coerceAtMost(240); render() },
+            LinearLayout.LayoutParams(dp(26), dp(29)))
+        transport.addView(tempo)
+        transport.addView(actionButton("4/4", cellColor) {
+            Toast.makeText(this, "Time signature 4/4", Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(dp(42), dp(29)))
+        transport.addView(actionButton(if (isSongMode) "SONG" else "PAT", if (isSongMode) cellColor else accentColor,
+            if (isSongMode) primaryText else backgroundColor) { isSongMode = !isSongMode; render() },
+            LinearLayout.LayoutParams(dp(48), dp(29)))
+        transport.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        transport.addView(label("MASTER", 8f, mutedText, true))
+        transport.addView(actionButton("100%", cellColor, accentColor) {
+            Toast.makeText(this, "Master volume is in the Mixer", Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(dp(52), dp(29)))
+        root.addView(transport, LinearLayout.LayoutParams(-1, dp(41)).apply { topMargin = dp(3) })
 
-        val tabsScroll = HorizontalScrollView(this).apply {
+        val tools = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
+            setBackgroundColor(panelColor)
         }
-        val tabs = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+        val toolRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        for (tool in listOf("DRAW", "PAINT", "SLIP", "SNAP 1/4", "PATTERN 1", "AUTOMATION", "METRONOME")) {
+            toolRow.addView(actionButton(tool, panelColor, if (tool == "DRAW" || tool == "PATTERN 1") accentColor else mutedText) {
+                Toast.makeText(this, "$tool tool", Toast.LENGTH_SHORT).show()
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(27)))
         }
-        val tabNames = listOf("CHANNEL RACK", "PIANO ROLL", "PLAYLIST", "MIXER", "SOUNDS")
-        for (tab in tabNames) {
-            val selected = activeTab == tab
-            val tabButton = actionButton(
-                tab,
-                if (selected) accentColor else panelColor,
-                if (selected) backgroundColor else mutedText
-            ) {
+        tools.addView(toolRow)
+        root.addView(tools, LinearLayout.LayoutParams(-1, dp(30)).apply { topMargin = dp(3) })
+
+        val workspace = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            setPadding(dp(2), dp(4), dp(2), 0)
+            setBackgroundColor(panelColor)
+        }
+        val tabs = listOf("PLAYLIST" to "ARR", "CHANNEL RACK" to "RACK",
+            "PIANO ROLL" to "PIANO", "MIXER" to "MIX", "SOUNDS" to "BROWSER")
+        for ((tab, short) in tabs) {
+            nav.addView(actionButton(short, if (activeTab == tab) accentColor else panelColor,
+                if (activeTab == tab) backgroundColor else mutedText) {
                 activeTab = tab
+                soundPage = 0
                 render()
-            }
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, dp(38)
-            )
-            params.setMargins(0, dp(8), dp(6), dp(8))
-            tabs.addView(tabButton, params)
+            }, LinearLayout.LayoutParams(-1, dp(42)).apply { bottomMargin = dp(4) })
         }
-        tabsScroll.addView(tabs)
-        page.addView(tabsScroll)
+        workspace.addView(nav, LinearLayout.LayoutParams(dp(64), 0, 1f))
 
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
         }
-        val content = LinearLayout(this).apply {
+        val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(5), 0, dp(10))
+            setPadding(dp(7), dp(5), dp(7), dp(8))
         }
-
         when (activeTab) {
-            "CHANNEL RACK" -> renderChannelRack(content)
-            "PIANO ROLL" -> renderPianoRoll(content)
-            "PLAYLIST" -> renderPlaylist(content)
-            "MIXER" -> renderMixer(content)
-            "SOUNDS" -> renderSounds(content)
+            "CHANNEL RACK" -> renderChannelRack(body)
+            "PIANO ROLL" -> renderPianoRoll(body)
+            "PLAYLIST" -> renderPlaylist(body)
+            "MIXER" -> renderMixer(body)
+            "SOUNDS" -> renderSounds(body)
         }
+        scroll.addView(body)
+        workspace.addView(scroll, LinearLayout.LayoutParams(0, 0, 1f))
+        root.addView(workspace, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(3) })
 
-        scroll.addView(content)
-        page.addView(scroll, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
-
-        val footer = label(
-            if (isPlaying) "AUDIO ENGINE  •  RUNNING" else "AUDIO ENGINE  •  READY",
-            9f,
-            if (isPlaying) accentColor else mutedText,
-            true
-        )
-        footer.gravity = Gravity.CENTER_VERTICAL
-        page.addView(footer, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(24)
-        ))
-
-        setContentView(page)
+        val status = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(6), 0, dp(6), 0)
+            setBackgroundColor(panelColor)
+        }
+        status.addView(label(if (isPlaying) "AUDIO ENGINE  •  PLAYING" else "AUDIO ENGINE  •  READY",
+            8f, if (isPlaying) accentColor else mutedText, true), LinearLayout.LayoutParams(0, dp(18), 1f))
+        status.addView(label("PATTERN 1  •  ${bpm} BPM  •  VN STUDIO 0.4.0", 8f, mutedText))
+        root.addView(status, LinearLayout.LayoutParams(-1, dp(19)).apply { topMargin = dp(2) })
+        setContentView(root)
     }
 
     private fun sectionHeading(title: String, subtitle: String): LinearLayout {
         val block = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(7), 0, dp(12))
+            setPadding(dp(5), dp(5), dp(5), dp(8))
+            setBackgroundColor(panelColor)
         }
-        block.addView(label(title, 17f, primaryText, true))
-        block.addView(label(subtitle, 10f, mutedText))
+        block.addView(label(title.uppercase(), 14f, accentColor, true))
+        block.addView(label(subtitle, 9f, mutedText))
         return block
     }
 
